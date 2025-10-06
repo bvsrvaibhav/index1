@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tharuni Ganapathi | Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.3/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-primary: #EAEAEA; /* Softer white */
+            --text-secondary: #a3a3a3;
+            --accent-color: #EF4444;
+            --accent-shadow: rgba(239, 68, 68, 0.2);
+            --window-bg: rgba(16, 16, 16, 0.7);
+            --window-border: rgba(255, 255, 255, 0.1);
+            --nav-item-bg: rgba(255, 255, 255, 0.05);
+            --chat-bubble-ai-bg: #373737;
+            --shader-base: #020617;
+            --shader-aurora: #0ea5e9;
+        }
+
+        .light-mode {
+            --bg-color: #F5F5F5;
+            --text-primary: #171717;
+            --text-secondary: #525252;
+            --accent-color: #EF4444; /* Red-500 */
+            --accent-shadow: rgba(239, 68, 68, 0.2);
+            --window-bg: rgba(255, 255, 255, 0.7);
+            --window-border: rgba(0, 0, 0, 0.1);
+            --nav-item-bg: rgba(0, 0, 0, 0.05);
+            --chat-bubble-ai-bg: #E5E5E5;
+            --shader-base: #fee2e2; 
+            --shader-aurora: #f87171;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-secondary);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .main-ui-container {
+            position: relative;
+            z-index: 10;
+        }
+        .clock-char {
+            color: var(--text-primary);
+            font-weight: 900;
+            font-size: clamp(4rem, 20vw, 10rem);
+            line-height: 1;
+        }
+        .clock-char.text-red-500 {
+            color: var(--accent-color);
+        }
+        .content-window {
+            position: fixed;
+            z-index: 40;
+            background-color: var(--window-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--window-border);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: background-color 0.3s ease, border 0.3s ease;
+        }
+        .window-header {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--window-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            transition: border 0.3s ease;
+        }
+        .window-content {
+            padding: 1.5rem;
+            height: calc(100% - 45px);
+            overflow-y: auto;
+        }
+        .close-btn {
+            cursor: pointer;
+        }
+         .nav-item {
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 0px rgba(239, 68, 68, 0);
+            background-color: var(--nav-item-bg);
+            transition: background-color 0.3s ease;
+        }
+        .nav-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px var(--accent-shadow);
+        }
+        .preview-icons {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+        .preview-icon {
+            width: 24px;
+            height: 24px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            color: var(--accent-color);
+        }
+        .nav-item:hover .preview-icon {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Zen Mode Initial State */
+        .zen-hidden {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        #ambiance-info .weather-icon {
+            display: inline-block;
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-right: 0.5rem;
+            vertical-align: text-bottom;
+        }
+        /* AI Assistant Styles */
+        #chat-log {
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chat-bubble {
+            padding: 0.75rem 1.25rem;
+            border-radius: 1.25rem;
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+        .chat-bubble-user {
+            background-color: var(--accent-color);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+            align-self: flex-end;
+        }
+        .chat-bubble-ai {
+            background-color: var(--chat-bubble-ai-bg);
+            border-bottom-left-radius: 0.25rem;
+            align-self: flex-start;
+            transition: background-color 0.3s ease;
+            color: var(--text-primary);
+        }
+        #chat-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        #theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 50;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        #theme-toggle:hover {
+            color: var(--text-primary);
+        }
+        .theme-icon {
+            width: 24px;
+            height: 24px;
+        }
+        /* Generic Text Colors using Variables */
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-accent { color: var(--accent-color); }
+        .close-btn svg { color: var(--text-secondary); }
+    </style>
+</head>
+<body class="w-full h-screen">
+
+    <canvas id="background-canvas"></canvas>
+    
+    <div id="theme-toggle">
+        <svg id="theme-icon-sun" class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <svg id="theme-icon-moon" class="theme-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+    </div>
+
+    <div class="main-ui-container relative w-full h-full max-w-7xl mx-auto px-6 md:px-8 flex flex-col">
+        <!-- Header / Clock -->
+        <header class="pt-12 pb-6">
+            <div id="clock" class="flex">
+                <!-- Clock digits will be injected here -->
+            </div>
+            <div class="mt-2">
+                 <p id="date" class="text-lg text-secondary"></p>
+                 <p id="ambiance-info" class="mt-1 text-lg flex items-center text-secondary"></p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow flex flex-col justify-end pb-12">
+            <div class="mb-8 zen-hidden">
+                <h1 class="text-4xl md:text-5xl font-bold text-primary">Tharuni Ganapathi</h1>
+                <p class="text-xl md:text-2xl mt-2 text-secondary">Exploring AI, Machine Learning, and Data Science</p>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="grid grid-cols-2 md:grid-cols-4 gap-4 zen-hidden">
+                <div class="nav-item p-4 rounded-2xl" data-target="projects">
+                    <div class="preview-icons">
+                        <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.706-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 15.657a1 1 0 10-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zm-.707-12.728a1 1 0 011.414 0l.707.707a1 1 0 10-1.414 1.414l-.707-.707a1 1 0 010-1.414zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"/></svg></div>
+                        <div class="preview-icon" style="transition-delay: 0.1s;"><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+                    </div>
+                    <h3 class="font-bold text-primary text-lg">Projects</h3>
+                    <p class="text-sm text-secondary">View my work</p>
+                </div>
+                <div class="nav-item p-4 rounded-2xl" data-target="skills">
+                     <div class="preview-icons">
+                        <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
+                        <div class="preview-icon" style="transition-delay: 0.1s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z"/><path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z"/><path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z"/></svg></div>
+                    </div>
+                    <h3 class="font-bold text-primary text-lg">Skills</h3>
+                    <p class="text-sm text-secondary">My toolbox</p>
+                </div>
+                <div class="nav-item p-4 rounded-2xl" data-target="ai">
+                    <div class="preview-icons">
+                         <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a1 1 0 011-1h14a1 1 0 110 2H3a1 1 0 01-1-1z"/></svg></div>
+                    </div>
+                    <h3 class="font-bold text-primary text-lg">AI Assistant</h3>
+                    <p class="text-sm text-secondary">Ask me anything</p>
+                </div>
+                 <div class="nav-item p-4 rounded-2xl" data-target="contact">
+                     <div class="preview-icons">
+                         <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg></div>
+                    </div>
+                    <h3 class="font-bold text-primary text-lg">Contact</h3>
+                    <p class="text-sm text-secondary">Get in touch</p>
+                </div>
+            </nav>
+        </main>
+    </div>
+
+    <!-- Content Windows -->
+    <div id="projects-window" class="content-window">
+        <div class="window-header">
+            <h3 class="font-bold font-mono text-sm text-primary">// PROJECTS</h3>
+            <div class="close-btn" data-target="projects">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="space-y-10">
+                <div>
+                    <h3 class="text-xl font-semibold text-accent">Object Detection Device For Kids</h3>
+                    <p class="mt-2 text-secondary">Engineered an AI-powered object detection system using ESP32-CAM and OpenCV/TensorFlow, enabling real-time recognition and classification of objects for educational purposes.</p>
+                </div>
+                <div class="border-t pt-10" style="border-color: var(--window-border);">
+                    <h3 class="text-xl font-semibold text-accent">AI Powered Voice Bot for Mock Interviews</h3>
+                    <p class="mt-2 text-secondary">Designed an AI-induced voice bot that conducts mock interviews, helping students improve their responses. Implemented Resume Parsing and Speech Recognition for interactive and personalized scenarios.</p>
+                    <p class="text-sm mt-3 font-mono text-secondary">Streamlit / Hugging Face / NLP</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="skills-window" class="content-window">
+        <div class="window-header">
+            <h3 class="font-bold font-mono text-sm text-primary">// SKILLS</h3>
+            <div class="close-btn" data-target="skills">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 text-accent">Core Competencies</h3>
+                    <ul class="space-y-2 text-secondary">
+                        <li>Machine Learning & AI</li>
+                        <li>Natural Language Processing (NLP)</li>
+                        <li>Speech Recognition</li>
+                        <li>Data Science</li>
+                        <li>Data Structures & Algorithms</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 text-accent">Technologies</h3>
+                    <ul class="space-y-2 text-secondary">
+                        <li class="font-bold text-primary">Languages: Python, C/C++, Java, Javascript</li>
+                        <li class="font-bold text-primary">Web: Node.js, Express.js, SQL, HTML/CSS</li>
+                        <li class="font-bold text-primary">Frameworks: Streamlit, Hugging Face</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="ai-window" class="content-window flex flex-col">
+        <div class="window-header">
+            <h3 class="font-bold font-mono text-sm text-primary">// AI ASSISTANT</h3>
+            <div class="close-btn" data-target="ai">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+        <div id="chat-log" class="flex-grow">
+            <!-- Chat messages will be appended here -->
+        </div>
+        <form id="chat-form" class="border-t flex-shrink-0" style="border-color: var(--window-border);">
+            <input id="chat-input" type="text" placeholder="Ask me anything..." autocomplete="off">
+        </form>
+    </div>
+
+    <div id="contact-window" class="content-window">
+        <div class="window-header">
+            <h3 class="font-bold font-mono text-sm text-primary">// CONTACT & RESUME</h3>
+            <div class="close-btn" data-target="contact">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="space-y-6 text-lg">
+                <a href="mailto:tharuniganapathi@gmail.com" class="flex items-center space-x-3 group">
+                    <span class="w-24 flex-shrink-0 text-accent">Email</span>
+                    <span class="group-hover:text-primary transition-colors text-secondary">tharuniganapathi@gmail.com</span>
+                </a>
+                 <a href="tel:+919059222396" class="flex items-center space-x-3 group">
+                    <span class="w-24 flex-shrink-0 text-accent">Phone</span>
+                    <span class="group-hover:text-primary transition-colors text-secondary">+91-9059222396</span>
+                </a>
+                 <a href="https://linkedin.com/in/tharuniganapathi" target="_blank" class="flex items-center space-x-3 group">
+                    <span class="w-24 flex-shrink-0 text-accent">LinkedIn</span>
+                    <span class="group-hover:text-primary transition-colors text-secondary">/in/tharuniganapathi</span>
+                </a>
+                 <a href="https://github.com/tharuniganapathi" target="_blank" class="flex items-center space-x-3 group">
+                    <span class="w-24 flex-shrink-0 text-accent">GitHub</span>
+                    <span class="group-hover:text-primary transition-colors text-secondary">@tharuniganapathi</span>
+                </a>
+            </div>
+             <div class="border-t pt-6 mt-6" style="border-color: var(--window-border);">
+                 <h3 class="text-xl font-semibold text-primary">Download CV</h3>
+                 <p class="mt-2 text-secondary">A detailed overview of my skills and experience is available for download.</p>
+                 <a href="Tharuni_Resume.pdf" download="Tharuni_Ganapathi_Resume.pdf" class="mt-4 inline-block text-white font-bold py-2 px-5 rounded-lg hover:bg-red-600 transition-colors text-base" style="background-color: var(--accent-color);">
+                    Download Resume (PDF)
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script id="vertexShader" type="x-shader/x-vertex">
+        void main() {
+            gl_Position = vec4(position, 1.0);
+        }
+    </script>
+    <script id="fragmentShader" type="x-shader/x-fragment">
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform vec2 u_mouse;
+        uniform vec3 u_base_color;
+        uniform vec3 u_aurora_color;
+
+        // 2D Random function
+        float random (vec2 st) {
+            return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
+        }
+
+        void main() {
+            vec2 uv = gl_FragCoord.xy/u_resolution.xy;
+            
+            // Grain
+            float grain = (random(uv * u_time) - 0.5) * 0.15;
+            
+            // Animated Aurora Shape
+            float d = distance(uv, u_mouse * 0.5 + vec2(0.5, 0.5));
+            float m = 0.2 / (d + 0.01); // Reduced intensity
+            m = pow(m, 2.5);
+
+            float waves = sin(uv.y * 20.0 - u_time * 2.0) * 0.5 + 0.5;
+            m *= waves;
+
+            vec3 final_color = u_base_color + u_aurora_color * m;
+
+            gl_FragColor = vec4(final_color + grain, 1.0);
+        }
+    </script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.3/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const themeToggle = document.getElementById('theme-toggle');
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+            
+            // --- Generative Aurora Background ---
+            const canvas = document.getElementById('background-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas });
+            const clock = new THREE.Clock();
+
+            const uniforms = {
+                u_time: { value: 0.0 },
+                u_resolution: { value: new THREE.Vector2() },
+                u_mouse: { value: new THREE.Vector2() },
+                u_base_color: { value: new THREE.Color() },
+                u_aurora_color: { value: new THREE.Color() }
+            };
+
+            const material = new THREE.ShaderMaterial({
+                vertexShader: document.getElementById('vertexShader').textContent,
+                fragmentShader: document.getElementById('fragmentShader').textContent,
+                uniforms: uniforms
+            });
+
+            const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+            scene.add(plane);
+
+            function updateShaderColors() {
+                const styles = getComputedStyle(body);
+                uniforms.u_base_color.value.set(styles.getPropertyValue('--shader-base').trim());
+                uniforms.u_aurora_color.value.set(styles.getPropertyValue('--shader-aurora').trim());
+            }
+
+            // --- Theme Switcher ---
+            function applyTheme(theme) {
+                if (theme === 'light') {
+                    body.classList.add('light-mode');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                } else {
+                    body.classList.remove('light-mode');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                }
+                updateShaderColors();
+            }
+            
+            themeToggle.addEventListener('click', () => {
+                const newTheme = body.classList.contains('light-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', newTheme);
+                applyTheme(newTheme);
+            });
+            
+            const savedTheme = localStorage.getItem('theme');
+            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+            applyTheme(savedTheme || (prefersLight ? 'light' : 'dark'));
+
+            // --- Sound Engine ---
+            let audioReady = false;
+            const synth = new Tone.PolySynth(Tone.Synth, { volume: -20 }).toDestination();
+            const noise = new Tone.NoiseSynth({
+                noise: { type: 'white' },
+                envelope: { attack: 0.005, decay: 0.1, sustain: 0 },
+                volume: -15
+            }).toDestination();
+            
+            function playSound(type) {
+                if (!audioReady) return;
+                if (type === 'hover') synth.triggerAttackRelease('C6', '16n');
+                if (type === 'open') noise.triggerAttackRelease('0.2');
+                if (type === 'close') synth.triggerAttackRelease('G5', '16n');
+                if (type === 'send') synth.triggerAttackRelease('C5', '16n');
+                if (type === 'receive') synth.triggerAttackRelease('E5', '16n');
+            }
+            
+            function initAudio() {
+                if (!audioReady) {
+                    Tone.start();
+                    audioReady = true;
+                }
+                document.body.removeEventListener('mousemove', initAudio);
+                document.body.removeEventListener('click', initAudio);
+            }
+            document.body.addEventListener('mousemove', initAudio);
+            document.body.addEventListener('click', initAudio);
+
+            // --- Clock & Date ---
+            const clockElement = document.getElementById('clock');
+            const dateElement = document.getElementById('date');
+            const ambianceElement = document.getElementById('ambiance-info');
+
+            function updateTime() {
+                const now = new Date();
+                const options = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false };
+                const timeString = now.toLocaleTimeString('en-US', options);
+                
+                clockElement.innerHTML = '';
+                for (let i = 0; i < timeString.length; i++) {
+                    const char = timeString[i];
+                    const span = document.createElement('span');
+                    span.className = 'clock-char';
+                    if (char === '1') span.classList.add('text-red-500');
+                    span.textContent = char;
+                    clockElement.appendChild(span);
+                }
+
+                const dateOptions = { weekday: 'long', month: 'long', day: 'numeric' };
+                dateElement.textContent = now.toLocaleDateString('en-US', dateOptions);
+            }
+            setInterval(updateTime, 1000);
+            updateTime();
+
+            // --- Live Ambiance ---
+            async function updateAmbiance() {
+                const hours = new Date().getHours();
+                let greeting = 'Good evening';
+                if (hours < 12) greeting = 'Good morning';
+                else if (hours < 17) greeting = 'Good afternoon';
+                
+                let locationString = '';
+                try {
+                    const geoResponse = await fetch('https://ipapi.co/json/');
+                    const geoData = await geoResponse.json();
+                    locationString = ` in ${geoData.city || 'your location'}`;
+                } catch (e) {
+                    console.warn("Could not fetch location data.");
+                }
+
+                try {
+                    const lat = 17.3850;
+                    const lon = 78.4867;
+                    const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+                    const weatherData = await weatherResponse.json();
+                    
+                    const temp = Math.round(weatherData.current_weather.temperature);
+                    const weatherCode = weatherData.current_weather.weathercode;
+                    const weatherIcon = getWeatherIcon(weatherCode);
+
+                    ambianceElement.innerHTML = `${greeting}${locationString}. <span class="mx-2">•</span> It's currently ${weatherIcon} ${temp}°C in Hyderabad.`;
+                } catch (error) {
+                    console.error("Failed to fetch weather:", error);
+                    ambianceElement.innerHTML = `${greeting}${locationString}.`;
+                }
+            }
+            
+             function getWeatherIcon(code) {
+                const icon = (svg) => `<span class="weather-icon">${svg}</span>`;
+                if (code === 0) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`); // Clear sky
+                if (code === 1 || code === 2) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path><path d="M12 2v2m6.36 1.64L17 7M22 12h-2m-1.64 6.36L17 17"></path></svg>`); // Partly cloudy
+                if (code === 3) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>`); // Overcast
+                if (code <= 48) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>`); // Fog
+                if (code <= 67) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path><line x1="8" y1="19" x2="8" y2="21"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="16" y1="19" x2="16" y2="21"></line></svg>`); // Drizzle/Rain
+                if (code <= 77) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 17.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path><path d="M8 15h.01M8.2 17h.01M11.8 15h.01M12 17h.01M15.8 15h.01M16 17h.01"></path></svg>`); // Snow
+                if (code <= 99) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21.73 18a2.5 2.5 0 0 0-3.46-4H16a8 8 0 1 0-8 8h9.73a2.5 2.5 0 0 0 4-4z"></path><polyline points="13 12 11 18 14 18 12 22"></polyline></svg>`); // Thunderstorm
+                return '';
+            }
+            updateAmbiance();
+
+            // --- Zen Mode Intro ---
+            gsap.to('.zen-hidden', { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, delay: 0.5, ease: 'power3.out' });
+            
+            // --- Windowing System ---
+            const navItems = document.querySelectorAll('.nav-item');
+            const closeButtons = document.querySelectorAll('.close-btn');
+            
+            function openWindow(navItem) {
+                const targetId = navItem.dataset.target;
+                const targetWindow = document.getElementById(targetId + '-window');
+                if (!targetWindow) return;
+
+                playSound('open');
+                
+                const startRect = navItem.getBoundingClientRect();
+                const endWidth = Math.min(600, window.innerWidth - 40);
+                const endHeight = Math.min(500, window.innerHeight - 40);
+
+                gsap.set(targetWindow, {
+                    width: startRect.width,
+                    height: startRect.height,
+                    top: startRect.top,
+                    left: startRect.left,
+                    opacity: 0,
+                    pointerEvents: 'auto'
+                });
+
+                gsap.to(targetWindow, {
+                    width: endWidth,
+                    height: endHeight,
+                    top: (window.innerHeight - endHeight) / 2,
+                    left: (window.innerWidth - endWidth) / 2,
+                    opacity: 1,
+                    duration: 0.7,
+                    ease: 'power3.inOut'
+                });
+            }
+
+            function closeWindow(targetWindow) {
+                const targetId = targetWindow.id.replace('-window', '');
+                const navItem = document.querySelector(`.nav-item[data-target="${targetId}"]`);
+                if (!navItem) return;
+
+                playSound('close');
+                const endRect = navItem.getBoundingClientRect();
+
+                gsap.to(targetWindow, {
+                    width: endRect.width,
+                    height: endRect.height,
+                    top: endRect.top,
+                    left: endRect.left,
+                    opacity: 0,
+                    duration: 0.6,
+                    ease: 'power3.inOut',
+                    onComplete: () => {
+                        targetWindow.style.pointerEvents = 'none';
+                    }
+                });
+            }
+
+            navItems.forEach(item => {
+                const targetId = item.dataset.target;
+                if(targetId) {
+                    item.addEventListener('click', () => openWindow(item));
+                    item.addEventListener('mouseenter', () => playSound('hover'));
+                }
+            });
+
+            closeButtons.forEach(button => {
+                const targetId = button.dataset.target;
+                const targetWindow = document.getElementById(targetId + '-window');
+                button.addEventListener('click', () => closeWindow(targetWindow));
+            });
+
+
+            function resizeRenderer() {
+                const width = window.innerWidth;
+                const height = window.innerHeight;
+                renderer.setSize(width, height);
+                uniforms.u_resolution.value.x = width;
+                uniforms.u_resolution.value.y = height;
+            }
+
+            function animateRenderer() {
+                requestAnimationFrame(animateRenderer);
+                uniforms.u_time.value = clock.getElapsedTime();
+                renderer.render(scene, camera);
+            }
+
+            window.addEventListener('resize', resizeRenderer);
+            document.addEventListener('mousemove', (e) => {
+                gsap.to(uniforms.u_mouse.value, {
+                    x: (e.clientX / window.innerWidth),
+                    y: 1.0 - (e.clientY / window.innerHeight),
+                    duration: 1.0
+                });
+            });
+
+            resizeRenderer();
+            animateRenderer();
+
+            
+            // --- AI Assistant Logic ---
+            const chatLog = document.getElementById('chat-log');
+            const chatForm = document.getElementById('chat-form');
+            const chatInput = document.getElementById('chat-input');
+
+            const API_KEY = ""; // Kept empty as per instructions
+            const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+            
+            const systemPrompt = `You are a helpful and professional AI assistant integrated into the portfolio of Tharuni Ganapathi, an IT & AI/ML Engineer. Your primary role is to answer questions about Tharuni based on her resume. Here is her resume information for your context:
+- Name: Tharuni Ganapathi
+- Role: An IT student passionate about AI/ML and Data Science.
+- Projects:
+  1. Object Detection Device For Kids: An AI-powered device using ESP32-CAM and YOLOv8 to recognize objects in real-time.
+  2. AI Powered Voice Bot for Mock Interviews: An interactive voice bot using NLP, Streamlit, and Hugging Face to conduct mock interviews and provide feedback.
+- Skills: Python, C/C++, Java, Javascript, SQL, Node.js, Express.js, Streamlit, Hugging Face, Machine Learning, NLP, Speech Recognition.
+- Achievements: Certified in Java and SQL by Oracle Academy, and as an AIML Engineer by NSDC. She has also organized several hackathons like Yukti 2K24 and Haacksaavy 2025.
+- Contact: Phone is '+91-9059222396', GitHub is 'tharuniganapathi', LinkedIn is 'tharuniganapathi', email is 'tharuniganapathi@gmail.com'. Her full resume can be downloaded from the 'Contact' section.
+When asked about Tharuni, be concise and professional. You are also a general-purpose assistant. If the user asks a question not related to Tharuni, use your general knowledge and the web to provide a helpful answer. Keep these general answers brief and to the point. Format your responses with simple markdown for readability (e.g., use bullet points with '*' or '-').`;
+
+            async function callGeminiApi(query) {
+                addTypingIndicator();
+
+                try {
+                    const payload = {
+                        contents: [{ "role": "user", "parts": [{ "text": query }] }],
+                        systemInstruction: {
+                            parts: [{ text: systemPrompt }]
+                        },
+                        tools: [{ "google_search": {} }]
+                    };
+
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        let errorMessage = `API error (${response.status}): ${response.statusText}`;
+                        try {
+                            const errorBody = await response.json();
+                            errorMessage = errorBody?.error?.message || errorMessage;
+                        } catch (e) {
+                            // Response was not JSON or empty, stick with the status text
+                        }
+                        throw new Error(errorMessage);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    removeTypingIndicator();
+                    playSound('receive');
+                    addMessage('ai', text || "Sorry, I couldn't generate a response.");
+
+                } catch (error) {
+                    console.error("Gemini API call failed:", error);
+                    removeTypingIndicator();
+                    addMessage('ai', "Sorry, I'm having trouble connecting right now. Please check the console for details.");
+                }
+            }
+
+            function addMessage(sender, message) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('chat-bubble', `chat-bubble-${sender}`);
+                // Simple markdown-to-HTML
+                message = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                message = message.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                bubble.innerHTML = message;
+                chatLog.appendChild(bubble);
+                chatLog.scrollTop = chatLog.scrollHeight;
+            }
+            
+            function addTypingIndicator() {
+                const bubble = document.createElement('div');
+                bubble.id = 'typing-bubble';
+                bubble.classList.add('chat-bubble', 'chat-bubble-ai');
+                bubble.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
+                chatLog.appendChild(bubble);
+                chatLog.scrollTop = chatLog.scrollHeight;
+            }
+
+            function removeTypingIndicator() {
+                const indicator = document.getElementById('typing-bubble');
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+            
+            addMessage('ai', "Hello! I'm a live AI assistant. You can ask me about Tharuni's resume or anything else.");
+
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const userInput = chatInput.value.trim();
+                if (userInput === '') return;
+                
+                playSound('send');
+                addMessage('user', userInput);
+                chatInput.value = '';
+                
+                callGeminiApi(userInput);
+            });
+        
+        });
+    </script>
+</body>
+</html>
+
