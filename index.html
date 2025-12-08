@@ -4,802 +4,1323 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tharuni Ganapathi | Portfolio</title>
+    <link id="favicon" rel="icon" href="">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.3/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://css.gg/css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #000000;
-            --text-primary: #EAEAEA; /* Softer white */
-            --text-secondary: #a3a3a3;
-            --accent-color: #EF4444;
-            --accent-shadow: rgba(239, 68, 68, 0.2);
-            --window-bg: rgba(16, 16, 16, 0.7);
-            --window-border: rgba(255, 255, 255, 0.1);
-            --nav-item-bg: rgba(255, 255, 255, 0.05);
-            --chat-bubble-ai-bg: #373737;
-            --shader-base: #020617;
-            --shader-aurora: #0ea5e9;
+            --dot-bg: #111111;
         }
 
-        .light-mode {
-            --bg-color: #F5F5F5;
-            --text-primary: #171717;
-            --text-secondary: #525252;
-            --accent-color: #EF4444; /* Red-500 */
-            --accent-shadow: rgba(239, 68, 68, 0.2);
-            --window-bg: rgba(255, 255, 255, 0.7);
-            --window-border: rgba(0, 0, 0, 0.1);
-            --nav-item-bg: rgba(0, 0, 0, 0.05);
-            --chat-bubble-ai-bg: #E5E5E5;
-            --shader-base: #fee2e2; 
-            --shader-aurora: #f87171;
-        }
+        html { scroll-behavior: smooth; }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-secondary);
-            overflow: hidden;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            font-family: 'Space Mono', monospace;
+            color: #EAEAEA;
+            background-color: var(--dot-bg);
+            overflow-x: hidden;
+            cursor: none;
         }
-        #background-canvas {
+
+        #scrolling-dots-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 1;
-        }
-        .main-ui-container {
-            position: relative;
-            z-index: 10;
-        }
-        .clock-char {
-            color: var(--text-primary);
-            font-weight: 900;
-            font-size: clamp(4rem, 20vw, 10rem);
-            line-height: 1;
-        }
-        .clock-char.text-red-500 {
-            color: var(--accent-color);
-        }
-        .content-window {
-            position: fixed;
-            z-index: 40;
-            background-color: var(--window-bg);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--window-border);
-            border-radius: 1.5rem;
-            overflow: hidden;
-            opacity: 0;
-            pointer-events: none;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            transition: background-color 0.3s ease, border 0.3s ease;
-        }
-        .window-header {
-            padding: 0.75rem 1.5rem;
-            border-bottom: 1px solid var(--window-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-shrink: 0;
-            transition: border 0.3s ease;
-        }
-        .window-content {
-            padding: 1.5rem;
-            height: calc(100% - 45px);
-            overflow-y: auto;
-        }
-        .close-btn {
-            cursor: pointer;
-        }
-         .nav-item {
-            cursor: pointer;
-            position: relative;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            box-shadow: 0 0 0px rgba(239, 68, 68, 0);
-            background-color: var(--nav-item-bg);
-            transition: background-color 0.3s ease;
-        }
-        .nav-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px var(--accent-shadow);
-        }
-        .preview-icons {
-            position: absolute;
-            top: -30px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 0.75rem;
+            z-index: -2;
             pointer-events: none;
         }
-        .preview-icon {
-            width: 24px;
-            height: 24px;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.3s ease, transform 0.3s ease;
-            color: var(--accent-color);
+
+        /* Custom Cursor & Light Effect */
+        .cursor-light {
+            position: fixed; left: 0; top: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: -1; transition: background 0.1s linear;
         }
-        .nav-item:hover .preview-icon {
-            opacity: 1;
-            transform: translateY(0);
+        .custom-cursor {
+            position: fixed; width: 32px; height: 32px; background-color: #8b5cf6; /* violet-500 */
+            border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%);
+            /* Increased z-index to ensure cursor stays on top of modals */
+            z-index: 99999; 
+            transition: transform 0.1s ease-out, width 0.3s ease-in-out, height 0.3s ease-in-out, border-radius 0.3s ease-in-out;
+            box-shadow: 0 0 15px #8b5cf6, 0 0 25px #8b5cf6;
+            display: flex; justify-content: center; align-items: center;
         }
-        /* Zen Mode Initial State */
-        .zen-hidden {
-            opacity: 0;
-            transform: translateY(10px);
+        .custom-cursor.expand { width: 100px; height: 40px; border-radius: 20px; }
+        .cursor-text {
+            color: white; font-size: 16px; font-weight: bold; opacity: 0;
+            transition: opacity 0.2s ease-in-out; white-space: nowrap; font-family: 'Space Mono', monospace;
         }
-        #ambiance-info .weather-icon {
-            display: inline-block;
-            width: 1.25rem;
-            height: 1.25rem;
-            margin-right: 0.5rem;
-            vertical-align: text-bottom;
+        .custom-cursor.expand .cursor-text { opacity: 1; }
+
+        /* Card & UI Elements */
+        .card {
+            background-color: rgba(23, 23, 23, 0.7); backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        /* AI Assistant Styles */
-        #chat-log {
-            overflow-y: auto;
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
+
+        /* Scroll Animations */
+        .fade-in-section { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .fade-in-section.is-visible { opacity: 1; transform: translateY(0); }
+
+        /* Modal Overlays (Project & Game) */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center; z-index: 10001;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease-in-out;
         }
-        .chat-bubble {
-            padding: 0.75rem 1.25rem;
-            border-radius: 1.25rem;
-            max-width: 80%;
-            word-wrap: break-word;
-            line-height: 1.6;
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content, .game-container {
+            background-color: #171717; padding: 2rem; border-radius: 0.5rem;
+            width: 90%; border: 1px solid rgba(255, 255, 255, 0.1); transform: scale(0.95);
+            transition: transform 0.3s ease-in-out; position: relative;
         }
-        .chat-bubble-user {
-            background-color: var(--accent-color);
-            color: white;
-            border-bottom-right-radius: 0.25rem;
-            align-self: flex-end;
-        }
-        .chat-bubble-ai {
-            background-color: var(--chat-bubble-ai-bg);
-            border-bottom-left-radius: 0.25rem;
-            align-self: flex-start;
-            transition: background-color 0.3s ease;
-            color: var(--text-primary);
-        }
-        #chat-input {
+        .modal-overlay.active .modal-content, .modal-overlay.active .game-container { transform: scale(1); }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; color: #9ca3af; font-size: 1.5rem; cursor: none; }
+        .modal-close:hover { color: #fff; }
+        .modal-content { max-width: 600px; }
+        .game-container { max-width: 500px; text-align: center; }
+        #snake-canvas { background-color: #000; border: 1px solid #333; }
+        
+        /* Lab Section: Detection Canvas */
+        #detection-canvas {
+            background-color: rgba(0,0,0,0.5);
+            border: 1px solid #333;
             width: 100%;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: var(--text-primary);
-            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
         }
-        .typing-indicator {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
+
+        /* Terminal Mode */
+        #terminal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(17, 17, 17, 0.98);
+            backdrop-filter: blur(8px);
+            z-index: 10002;
+            padding: 1.5rem;
+            color: #EAEAEA;
+            font-family: 'Space Mono', monospace;
+            overflow-y: auto;
+            display: none; /* Hidden by default */
         }
-        .typing-indicator span {
-            width: 8px;
-            height: 8px;
-            background-color: var(--text-secondary);
-            border-radius: 50%;
-            animation: typing 1s infinite;
+        #terminal-overlay.active { display: block; }
+        #terminal-output { white-space: pre-wrap; word-break: break-all; }
+        .terminal-prompt { color: #a78bfa; /* violet-400 */ }
+        #terminal-input-line { display: flex; align-items: center; }
+        #terminal-cursor {
+            width: 0.7em; height: 1.4em;
+            background-color: #EAEAEA;
+            animation: blink 1s step-end infinite;
+            display: inline-block;
+            vertical-align: middle;
         }
-        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
-        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes typing {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-4px); }
+
+
+        /* Typing Animation */
+        .typing-cursor {
+            display: inline-block; width: 0.75em; height: 1.2em;
+            background-color: #EAEAEA; animation: blink 1s step-end infinite;
+            vertical-align: bottom; margin-left: 0.15em;
         }
-        #theme-toggle {
-            position: fixed;
-            top: 2rem;
-            right: 2rem;
-            z-index: 50;
-            cursor: pointer;
-            color: var(--text-secondary);
+        @keyframes blink { from, to { background-color: transparent } 50% { background-color: #EAEAEA; } }
+
+        /* Mobile Menu */
+        .hamburger-button { z-index: 10002; }
+        .mobile-menu {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(17, 17, 17, 0.95); backdrop-filter: blur(10px);
+            z-index: 10001; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease-in-out;
         }
-        #theme-toggle:hover {
-            color: var(--text-primary);
+        .mobile-menu.active { opacity: 1; pointer-events: auto; }
+        .mobile-menu a { font-size: 2rem; margin: 1rem 0; }
+
+        /* Back to Top Button */
+        #back-to-top {
+            position: fixed; bottom: 2rem; right: 2rem;
+            background-color: #8b5cf6; color: white; width: 50px; height: 50px;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            z-index: 9999; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
         }
-        .theme-icon {
-            width: 24px;
-            height: 24px;
+        #back-to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        #back-to-top:hover { transform: translateY(-5px); }
+
+        /* Completion Animation */
+        #completion-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 10003; display: flex; justify-content: center; align-items: center;
+            text-align: center; color: white; opacity: 0; pointer-events: none;
+            transition: opacity 0.5s ease-in-out;
         }
-        /* Generic Text Colors using Variables */
-        .text-primary { color: var(--text-primary); }
-        .text-secondary { color: var(--text-secondary); }
-        .text-accent { color: var(--accent-color); }
-        .close-btn svg { color: var(--text-secondary); }
+        #completion-overlay.active { opacity: 1; pointer-events: auto; }
+        .completion-content { animation: fadeInText 2s ease-in-out forwards; opacity: 0; }
+        #completion-text { font-size: 2rem; line-height: 1.5; max-width: 600px; padding: 1rem; }
+        #completion-text .time { color: #8b5cf6; font-weight: bold; }
+        .arrow-down {
+            width: 3px; height: 60px; background-color: white; margin: 2rem auto 0;
+            animation: bounce 2s infinite, arrow-glow 1.5s infinite alternate; position: relative;
+        }
+        .arrow-down::after {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%) rotate(45deg); width: 20px; height: 20px;
+            border-bottom: 3px solid white; border-right: 3px solid white;
+        }
+        @keyframes fadeInText { to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-30px); } 60% { transform: translateY(-15px); } }
+        @keyframes arrow-glow { from { box-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #8b5cf6; } to { box-shadow: 0 0 20px #fff, 0 0 30px #8b5cf6, 0 0 40px #8b5cf6; } }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
     </style>
 </head>
-<body class="w-full h-screen">
-
-    <canvas id="background-canvas"></canvas>
+<body class="antialiased selection:bg-violet-500 selection:text-white">
     
-    <div id="theme-toggle">
-        <svg id="theme-icon-sun" class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-        <svg id="theme-icon-moon" class="theme-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-    </div>
+    <canvas id="scrolling-dots-canvas"></canvas>
+    <div id="cursor-light" class="cursor-light"></div>
+    <div id="custom-cursor" class="custom-cursor"><span id="cursor-text" class="cursor-text"></span></div>
 
-    <div class="main-ui-container relative w-full h-full max-w-7xl mx-auto px-6 md:px-8 flex flex-col">
-        <!-- Header / Clock -->
-        <header class="pt-12 pb-6">
-            <div id="clock" class="flex">
-                <!-- Clock digits will be injected here -->
-            </div>
-            <div class="mt-2">
-                 <p id="date" class="text-lg text-secondary"></p>
-                 <p id="ambiance-info" class="mt-1 text-lg flex items-center text-secondary"></p>
-            </div>
-        </header>
+    <div class="relative min-h-screen p-4 sm:p-6 lg:p-8">
+        <div class="max-w-5xl mx-auto">
 
-        <!-- Main Content -->
-        <main class="flex-grow flex flex-col justify-end pb-12">
-            <div class="mb-8 zen-hidden">
-                <h1 class="text-4xl md:text-5xl font-bold text-primary">Tharuni Ganapathi</h1>
-                <p class="text-xl md:text-2xl mt-2 text-secondary">Exploring AI, Machine Learning, and Data Science</p>
-            </div>
+            <!-- Header Section -->
+            <header class="flex justify-between items-center py-8 fade-in-section">
+                <div id="name-logo" class="text-2xl font-bold tracking-widest uppercase" style="cursor: none;">Tharuni Ganapathi</div>
+                <nav class="hidden md:flex items-center space-x-8 text-sm">
+                    <a href="#projects" class="hover:text-violet-400 transition-colors duration-300">Projects</a>
+                    <a href="#capstone" class="hover:text-violet-400 transition-colors duration-300">Capstone</a>
+                    <a href="#skills" class="hover:text-violet-400 transition-colors duration-300">Skills</a>
+                    <a href="#certifications" class="hover:text-violet-400 transition-colors duration-300">Certifications</a>
+                    <a href="#contact" class="hover:text-violet-400 transition-colors duration-300">Contact</a>
+                    <button id="terminal-toggle-btn" class="hover:text-violet-400 transition-colors duration-300" title="Toggle Terminal (Ctrl + ~)">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"></path></svg>
+                    </button>
+                </nav>
+                <button id="hamburger-button" class="md:hidden hamburger-button">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </header>
+
+            <!-- Hero Section -->
+            <main class="py-16 md:py-24 fade-in-section">
+                <div class="text-center md:text-left">
+                    <h1 id="typing-headline" class="text-4xl md:text-6xl font-bold leading-tight tracking-tighter min-h-[192px] md:min-h-[240px]"></h1>
+                    <p class="mt-4 text-lg md:text-xl text-gray-400 max-w-2xl mx-auto md:mx-0">
+                        An Information Technology student specializing in AI, Machine Learning, and Web Development, building intelligent systems for the future.
+                    </p>
+                    <div class="mt-8 flex justify-center md:justify-start space-x-4">
+                        <a href="https://linkedin.com/in/tharuniganapathi" target="_blank" class="bg-violet-600 text-white px-6 py-3 rounded-md hover:bg-violet-700 transition-all duration-300 font-semibold">LinkedIn</a>
+                        <a href="https://github.com/tharuniganapathi" target="_blank" class="border border-gray-600 text-gray-300 px-6 py-3 rounded-md hover:bg-gray-800 hover:border-gray-700 transition-all duration-300 font-semibold">GitHub</a>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Recruiter Summary Section -->
+            <section id="summary" class="py-16 fade-in-section">
+                <h2 class="text-3xl font-bold text-center mb-12 tracking-wider">RECRUITER'S QUICK SUMMARY</h2>
+                <div class="card p-8 rounded-lg max-w-3xl mx-auto">
+                    <div class="grid md:grid-cols-3 gap-8 text-center mb-8">
+                        <div>
+                            <h4 class="text-lg font-semibold text-violet-400 mb-2">AI & Machine Learning</h4>
+                            <p class="text-sm text-gray-400">Expertise in YOLOv8, NLP, and OpenCV for building real-time object detection and interactive voice systems.</p>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-violet-400 mb-2">Edge Computing</h4>
+                            <p class="text-sm text-gray-400">Skilled in deploying optimized AI models on embedded devices like ESP32-CAM for low-latency inference.</p>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-violet-400 mb-2">Web Development</h4>
+                            <p class="text-sm text-gray-400">Experience in developing responsive, modular web applications using HTML5, CSS3, JavaScript, and Bootstrap.</p>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button id="why-hire-me-btn" class="border border-violet-500 text-violet-400 px-6 py-3 rounded-md hover:bg-violet-900/50 font-semibold transition-colors">✨ Generate 'Why Hire Me' Summary</button>
+                    </div>
+                </div>
+            </section>
             
-            <!-- Navigation -->
-            <nav class="grid grid-cols-2 md:grid-cols-4 gap-4 zen-hidden">
-                <div class="nav-item p-4 rounded-2xl" data-target="projects">
-                    <div class="preview-icons">
-                        <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.706-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 15.657a1 1 0 10-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zm-.707-12.728a1 1 0 011.414 0l.707.707a1 1 0 10-1.414 1.414l-.707-.707a1 1 0 010-1.414zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"/></svg></div>
-                        <div class="preview-icon" style="transition-delay: 0.1s;"><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <!-- Projects Section -->
+            <section id="projects" class="py-16 fade-in-section">
+                <h2 class="text-3xl font-bold text-center mb-12 tracking-wider">PROJECT HIGHLIGHTS</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card project-card p-6 rounded-lg flex flex-col" data-project-id="1">
+                        <h3 class="text-xl font-bold text-violet-400">AI Voice Bot & Resume Parser</h3>
+                        <p class="text-sm text-gray-400 mt-1 mb-3">NLP, Streamlit, Hugging Face, Python</p>
+                        <p class="text-gray-300 flex-grow">A voice-interactive mock interview system with 95% accurate resume skill extraction using Transformers.</p>
                     </div>
-                    <h3 class="font-bold text-primary text-lg">Projects</h3>
-                    <p class="text-sm text-secondary">View my work</p>
-                </div>
-                <div class="nav-item p-4 rounded-2xl" data-target="skills">
-                     <div class="preview-icons">
-                        <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
-                        <div class="preview-icon" style="transition-delay: 0.1s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z"/><path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z"/><path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z"/></svg></div>
+                    <div class="card project-card p-6 rounded-lg flex flex-col" data-project-id="2">
+                        <h3 class="text-xl font-bold text-violet-400">Object Detection for Kids</h3>
+                        <p class="text-sm text-gray-400 mt-1 mb-3">YOLOv8, ESP32-CAM, OpenCV, PyTorch</p>
+                        <p class="text-gray-300 flex-grow">Edge-based detection system improving precision by 30% with automated safety alerts for child safety.</p>
                     </div>
-                    <h3 class="font-bold text-primary text-lg">Skills</h3>
-                    <p class="text-sm text-secondary">My toolbox</p>
-                </div>
-                <div class="nav-item p-4 rounded-2xl" data-target="ai">
-                    <div class="preview-icons">
-                         <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a1 1 0 011-1h14a1 1 0 110 2H3a1 1 0 01-1-1z"/></svg></div>
+                    <div class="card project-card p-6 rounded-lg flex flex-col" data-project-id="3">
+                        <h3 class="text-xl font-bold text-violet-400">Raise Digital Portfolio</h3>
+                        <p class="text-sm text-gray-400 mt-1 mb-3">HTML5, CSS3, JavaScript, Bootstrap</p>
+                        <p class="text-gray-300 flex-grow">Developed a high-performance, single-page website reducing load times by 30% through modular code.</p>
                     </div>
-                    <h3 class="font-bold text-primary text-lg">AI Assistant</h3>
-                    <p class="text-sm text-secondary">Ask me anything</p>
                 </div>
-                 <div class="nav-item p-4 rounded-2xl" data-target="contact">
-                     <div class="preview-icons">
-                         <div class="preview-icon" style="transition-delay: 0s;"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg></div>
-                    </div>
-                    <h3 class="font-bold text-primary text-lg">Contact</h3>
-                    <p class="text-sm text-secondary">Get in touch</p>
-                </div>
-            </nav>
-        </main>
-    </div>
-
-    <!-- Content Windows -->
-    <div id="projects-window" class="content-window">
-        <div class="window-header">
-            <h3 class="font-bold font-mono text-sm text-primary">// PROJECTS</h3>
-            <div class="close-btn" data-target="projects">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </div>
-        </div>
-        <div class="window-content">
-            <div class="space-y-10">
-                <div>
-                    <h3 class="text-xl font-semibold text-accent">Object Detection Device For Kids</h3>
-                    <p class="mt-2 text-secondary">Engineered an AI-powered object detection system using ESP32-CAM and OpenCV/TensorFlow, enabling real-time recognition and classification of objects for educational purposes.</p>
-                </div>
-                <div class="border-t pt-10" style="border-color: var(--window-border);">
-                    <h3 class="text-xl font-semibold text-accent">AI Powered Voice Bot for Mock Interviews</h3>
-                    <p class="mt-2 text-secondary">Designed an AI-induced voice bot that conducts mock interviews, helping students improve their responses. Implemented Resume Parsing and Speech Recognition for interactive and personalized scenarios.</p>
-                    <p class="text-sm mt-3 font-mono text-secondary">Streamlit / Hugging Face / NLP</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div id="skills-window" class="content-window">
-        <div class="window-header">
-            <h3 class="font-bold font-mono text-sm text-primary">// SKILLS</h3>
-            <div class="close-btn" data-target="skills">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </div>
-        </div>
-        <div class="window-content">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-                <div>
-                    <h3 class="text-lg font-semibold mb-4 text-accent">Core Competencies</h3>
-                    <ul class="space-y-2 text-secondary">
-                        <li>Machine Learning & AI</li>
-                        <li>Natural Language Processing (NLP)</li>
-                        <li>Speech Recognition</li>
-                        <li>Data Science</li>
-                        <li>Data Structures & Algorithms</li>
+            </section>
+            
+            <!-- Research/Capstone Section -->
+            <section id="capstone" class="py-16 fade-in-section">
+                <h2 class="text-3xl font-bold text-center mb-12 tracking-wider">TECHNICAL CAPSTONE</h2>
+                <div id="research-card" class="card p-8 rounded-lg max-w-3xl mx-auto">
+                    <h3 class="text-xl font-bold text-violet-400">Edge-AI Object Detection System</h3>
+                    <p class="text-sm text-gray-400 mt-1 mb-4">Jun 2025 - Sept 2025 | Platform: ESP32 & YOLOv8</p>
+                    <p id="research-summary" class="text-gray-300 mb-4">Engineered a resource-constrained, real-time object detection device focusing on child safety by distinguishing between harmful and harmless objects.</p>
+                    <ul class="space-y-3 text-gray-300">
+                        <li class="flex items-start">
+                            <span class="text-violet-500 font-bold text-lg mr-3 mt-1">&#10140;</span>
+                            <span>Improved detection precision by <strong>30%</strong> and boosted FPS from 3-4 to 8 via dataset augmentation and model quantization.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-violet-500 font-bold text-lg mr-3 mt-1">&#10140;</span>
+                            <span>Optimized on-device inference using pruning and memory-efficient deployment on ESP32-CAM.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-violet-500 font-bold text-lg mr-3 mt-1">&#10140;</span>
+                            <span>Integrated DFPlayer Mini for live audio feedback, providing immediate automated voice alerts for safety hazards.</span>
+                        </li>
                     </ul>
+                      <div class="mt-6">
+                        <button id="explain-research-btn" class="border border-violet-500 text-violet-400 px-4 py-2 rounded-md hover:bg-violet-900/50 font-semibold transition-colors">✨ Explain Simply</button>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4 text-accent">Technologies</h3>
-                    <ul class="space-y-2 text-secondary">
-                        <li class="font-bold text-primary">Languages: Python, C/C++, Java, Javascript</li>
-                        <li class="font-bold text-primary">Web: Node.js, Express.js, SQL, HTML/CSS</li>
-                        <li class="font-bold text-primary">Frameworks: Streamlit, Hugging Face</li>
-                    </ul>
+            </section>
+
+            <!-- Education & Certifications Section -->
+            <section id="certifications" class="py-16 fade-in-section">
+                 <h2 class="text-3xl font-bold text-center mb-12 tracking-wider">EDUCATION & CERTIFICATIONS</h2>
+                 <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Education -->
+                     <div id="education-card" class="card p-6 rounded-lg">
+                        <h3 class="text-xl font-bold text-violet-400 mb-4 flex items-center">
+                            <span class="mr-2">🎓</span> Education
+                        </h3>
+                        <div class="mb-6">
+                            <h4 class="text-lg font-bold text-gray-200">Mahatma Gandhi Inst. of Technology</h4>
+                            <p class="text-sm text-gray-400">B.Tech in Information Technology</p>
+                            <p class="text-sm text-gray-500">2022 - 2026 | CGPA: 8.70 (Major) / 8.55 (AI&ML Minor)</p>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-200">Sri Chaitanya Junior Kalasala</h4>
+                            <p class="text-sm text-gray-400">Senior Secondary (TSBIE)</p>
+                            <p class="text-sm text-gray-500">2020 - 2022 | Percentage: 98.7%</p>
+                        </div>
+                     </div>
+
+                     <!-- Certifications -->
+                     <div id="awards-card" class="card p-6 rounded-lg">
+                        <h3 class="text-xl font-bold text-violet-400 mb-4 flex items-center">
+                            <span class="mr-2">🏆</span> Certifications
+                        </h3>
+                        <ul class="space-y-4 text-gray-300">
+                            <li class="flex items-start">
+                                <span class="text-yellow-500 font-bold text-lg mr-3">&#9733;</span>
+                                <div>
+                                    <strong class="block text-gray-200">AI & Machine Learning Engineer - NCVET</strong>
+                                    <span class="text-sm text-gray-400">Govt. of India & ESCI Hyderabad. 480-hour professional training. Earned Grade B.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-yellow-500 font-bold text-lg mr-3">&#9733;</span>
+                                <div>
+                                    <strong class="block text-gray-200">Database Programming with SQL</strong>
+                                    <span class="text-sm text-gray-400">Oracle Academy.</span>
+                                </div>
+                            </li>
+                             <li class="flex items-start">
+                                <span class="text-yellow-500 font-bold text-lg mr-3">&#9733;</span>
+                                <div>
+                                    <strong class="block text-gray-200">Programming Essentials In Python</strong>
+                                    <span class="text-sm text-gray-400">Cisco Networking Academy.</span>
+                                </div>
+                            </li>
+                        </ul>
+                     </div>
+                 </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section id="skills" class="py-16 fade-in-section">
+                <h2 class="text-3xl font-bold text-center mb-12 tracking-wider">TECHNICAL SKILLS</h2>
+                <div id="skills-card" class="card p-8 rounded-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                        <div>
+                            <h4 class="text-lg font-semibold text-violet-400 mb-2">Languages & Core</h4>
+                            <p class="text-gray-300">Python, Java, C, JavaScript</p>
+                            <p class="text-gray-300">SQL, Data Structures (DSA)</p>
+                            <p class="text-gray-300">OOP, DBMS, OS, Computer Networks</p>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-violet-400 mb-2">AI & Data Science</h4>
+                            <p class="text-gray-300">Machine Learning, NLP, AI</p>
+                            <p class="text-gray-300">YOLOv8, PyTorch, OpenCV</p>
+                            <p class="text-gray-300">Pandas, NumPy, Matplotlib, Seaborn</p>
+                            <p class="text-gray-300">Tableau</p>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-violet-400 mb-2">Web & Tools</h4>
+                            <p class="text-gray-300">HTML5, CSS3, Bootstrap</p>
+                            <p class="text-gray-300">MySQL, Streamlit</p>
+                            <p class="text-gray-300">Roboflow, Hugging Face</p>
+                            <p class="text-gray-300">ESP32-CAM (IoT)</p>
+                        </div>
+                    </div>
                 </div>
+            </section>
+
+            <!-- Lab Section -->
+            <section id="lab" class="py-16 fade-in-section">
+                <h2 class="text-3xl font-bold text-center mb-12 tracking-wider">PROJECT LAB</h2>
+                <div id="lab-card" class="card p-8 rounded-lg max-w-3xl mx-auto text-center">
+                    <h3 class="text-2xl font-bold text-violet-400 mb-2">Object Detection Simulation</h3>
+                    <p class="mb-6 text-sm text-gray-400">A visual simulation of my Capstone project logic: identifying "Safe" objects vs. "Harmful" objects in real-time, similar to how the YOLOv8 model processes frames on the ESP32.</p>
+                    
+                    <div class="relative w-full h-64 bg-gray-900 rounded-lg overflow-hidden mb-4 border border-gray-700">
+                        <canvas id="detection-canvas"></canvas>
+                    </div>
+
+                    <div class="flex justify-center space-x-4">
+                       <span class="flex items-center text-sm text-green-400"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span> Safe (Toy/Book)</span>
+                       <span class="flex items-center text-sm text-red-400"><span class="w-3 h-3 bg-red-500 rounded-full mr-2"></span> Harmful (Sharp Tool)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section id="contact" class="py-16 fade-in-section">
+                <div class="max-w-3xl mx-auto">
+                    <h2 class="text-xl font-bold mb-8 tracking-wider inline-block bg-gray-800 px-4 py-2 rounded">Let's Connect</h2>
+                    <div class="flex flex-wrap items-center gap-x-8 gap-y-6 text-lg">
+                        <a href="https://linkedin.com/in/tharuniganapathi" target="_blank" class="flex items-center gap-2 hover:text-violet-400 transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                            <span>LinkedIn</span>
+                            <span class="text-gray-500 transform -rotate-45">&#10132;</span>
+                        </a>
+                        <a href="https://github.com/tharuniganapathi" target="_blank" class="flex items-center gap-2 hover:text-violet-400 transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.91 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                            <span>GitHub</span>
+                            <span class="text-gray-500 transform -rotate-45">&#10132;</span>
+                        </a>
+                        <a href="mailto:tharuniganapathi@gmail.com" class="flex items-center gap-2 hover:text-violet-400 transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M0 3v18h24v-18h-24zm6.623 7.929l-6.623 5.712v-9.458l6.623 3.746zm-4.141-5.929h19.035l-9.517 7.713-9.518-7.713zm5.694 7.188l3.824 3.099 3.83-3.104 5.612 6.817h-18.779l5.513-6.812zm9.208-1.264l6.623-3.75v9.455l-6.623-5.705z"/></svg>
+                            <span>Email</span>
+                            <span class="text-gray-500 transform -rotate-45">&#10132;</span>
+                        </a>
+                        <a href="https://www.linkedin.com/safety/go?url=https%3A%2F%2Fdrive.google.com%2Ffile%2Fd%2F13oVxC9-bojSkBFH_Ts4oKDAa0k_cAh_n%2Fview%3Fusp%3Ddrive_link&trk=flagship-messaging-web&messageThreadUrn=urn%3Ali%3AmessagingThread%3A2-MTgwMDZlMzUtNjVmMi00Zjg0LTg4NGQtOWZiNTlhNjExMTlkXzEwMA%3D%3D&lipi=urn%3Ali%3Apage%3Ad_flagship3_messaging_conversation_detail%3BxZfYmhHgS9KZBC18dfy44Q%3D%3D" target="_blank" class="flex items-center gap-2 hover:text-violet-400 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>Download CV</span>
+                            <span class="text-gray-500 transform -rotate-45">&#10132;</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="py-8 text-sm text-gray-500 fade-in-section border-t border-gray-800">
+                <div class="flex justify-between items-center max-w-5xl mx-auto flex-wrap gap-4">
+                    <div class="flex flex-col">
+                        <p>Thank you for sparing your time to look at me.</p>
+                        <p class="text-xs text-gray-600 mt-1">Building intelligent systems for the future.</p>
+                    </div>
+                    <div class="font-mono text-right flex items-center space-x-4">
+                        <div id="site-stats">VISITORS: <span id="visitor-count">...</span></div>
+                        <div id="live-clock"></div>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="mobile-menu">
+        <a href="#projects" class="hover:text-violet-500 transition-colors duration-300">Projects</a>
+        <a href="#capstone" class="hover:text-violet-500 transition-colors duration-300">Capstone</a>
+        <a href="#skills" class="hover:text-violet-500 transition-colors duration-300">Skills</a>
+        <a href="#certifications" class="hover:text-violet-500 transition-colors duration-300">Certifications</a>
+        <a href="#contact" class="hover:text-violet-500 transition-colors duration-300">Contact</a>
+    </div>
+
+    <!-- Project Modal -->
+    <div id="project-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="modal-close-btn" class="modal-close">&times;</button>
+            <h3 id="modal-title" class="text-2xl font-bold text-violet-400 mb-2"></h3>
+            <p id="modal-tools" class="text-sm text-gray-400 mt-1 mb-4"></p>
+            <div id="modal-description">
+                 <!-- Description and contributions go here -->
+            </div>
+            <div class="mt-6">
+                <a id="modal-github-link" href="#" target="_blank" class="inline-block bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-300 font-semibold">
+                    View on GitHub
+                </a>
             </div>
         </div>
     </div>
     
-    <div id="ai-window" class="content-window flex flex-col">
-        <div class="window-header">
-            <h3 class="font-bold font-mono text-sm text-primary">// AI ASSISTANT</h3>
-            <div class="close-btn" data-target="ai">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </div>
-        </div>
-        <div id="chat-log" class="flex-grow">
-            <!-- Chat messages will be appended here -->
-        </div>
-        <form id="chat-form" class="border-t flex-shrink-0" style="border-color: var(--window-border);">
-            <input id="chat-input" type="text" placeholder="Ask me anything..." autocomplete="off">
-        </form>
-    </div>
-
-    <div id="contact-window" class="content-window">
-        <div class="window-header">
-            <h3 class="font-bold font-mono text-sm text-primary">// CONTACT & RESUME</h3>
-            <div class="close-btn" data-target="contact">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </div>
-        </div>
-        <div class="window-content">
-            <div class="space-y-6 text-lg">
-                <a href="mailto:tharuniganapathi@gmail.com" class="flex items-center space-x-3 group">
-                    <span class="w-24 flex-shrink-0 text-accent">Email</span>
-                    <span class="group-hover:text-primary transition-colors text-secondary">tharuniganapathi@gmail.com</span>
-                </a>
-                 <a href="tel:+919059222396" class="flex items-center space-x-3 group">
-                    <span class="w-24 flex-shrink-0 text-accent">Phone</span>
-                    <span class="group-hover:text-primary transition-colors text-secondary">+91-9059222396</span>
-                </a>
-                 <a href="https://linkedin.com/in/tharuniganapathi" target="_blank" class="flex items-center space-x-3 group">
-                    <span class="w-24 flex-shrink-0 text-accent">LinkedIn</span>
-                    <span class="group-hover:text-primary transition-colors text-secondary">/in/tharuniganapathi</span>
-                </a>
-                 <a href="https://github.com/tharuniganapathi" target="_blank" class="flex items-center space-x-3 group">
-                    <span class="w-24 flex-shrink-0 text-accent">GitHub</span>
-                    <span class="group-hover:text-primary transition-colors text-secondary">@tharuniganapathi</span>
-                </a>
-            </div>
-             <div class="border-t pt-6 mt-6" style="border-color: var(--window-border);">
-                 <h3 class="text-xl font-semibold text-primary">Download CV</h3>
-                 <p class="mt-2 text-secondary">A detailed overview of my skills and experience is available for download.</p>
-                 <a href="Tharuni_Resume.pdf" download="Tharuni_Ganapathi_Resume.pdf" class="mt-4 inline-block text-white font-bold py-2 px-5 rounded-lg hover:bg-red-600 transition-colors text-base" style="background-color: var(--accent-color);">
-                    Download Resume (PDF)
-                </a>
+    <!-- Gemini Explanation/Summary Modal -->
+    <div id="gemini-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="gemini-close-btn" class="modal-close">&times;</button>
+            <h3 id="gemini-modal-title" class="text-2xl font-bold text-violet-400 mb-2"></h3>
+            <div id="gemini-modal-content" class="text-gray-300 leading-relaxed min-h-[100px]">
+                <!-- Loading or content goes here -->
             </div>
         </div>
     </div>
     
-    <script id="vertexShader" type="x-shader/x-vertex">
-        void main() {
-            gl_Position = vec4(position, 1.0);
-        }
-    </script>
-    <script id="fragmentShader" type="x-shader/x-fragment">
-        uniform vec2 u_resolution;
-        uniform float u_time;
-        uniform vec2 u_mouse;
-        uniform vec3 u_base_color;
-        uniform vec3 u_aurora_color;
+    <!-- Snake Game Modal -->
+    <div id="snake-game-overlay" class="modal-overlay">
+        <div class="game-container">
+            <button id="snake-game-close-btn" class="modal-close">&times;</button>
+            <h3 class="text-2xl font-bold text-violet-400 mb-2">SNAKE.EXE</h3>
+            <p class="mb-4 text-sm text-gray-400">Use Arrow Keys to Move</p>
+            <canvas id="snake-canvas" width="400" height="400"></canvas>
+            <div class="flex justify-between items-center mt-4 font-mono">
+                <p>SCORE: <span id="score">0</span></p>
+                <button id="reset-snake-btn" class="border border-gray-600 text-gray-300 px-3 py-1 rounded-md hover:bg-gray-800">RESET</button>
+            </div>
+        </div>
+    </div>
 
-        // 2D Random function
-        float random (vec2 st) {
-            return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
-        }
+    <!-- Completion Animation Overlay -->
+    <div id="completion-overlay">
+        <div class="completion-content">
+            <p id="completion-text"></p>
+            <div class="arrow-down"></div>
+        </div>
+    </div>
 
-        void main() {
-            vec2 uv = gl_FragCoord.xy/u_resolution.xy;
+    <!-- Back to Top Button -->
+    <a href="#" id="back-to-top" aria-label="Back to top">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+    </a>
+    
+    <!-- Terminal Overlay -->
+    <div id="terminal-overlay">
+        <div id="terminal-output"></div>
+        <div id="terminal-input-line">
+            <span class="terminal-prompt">&gt;&nbsp;</span>
+            <span id="terminal-input"></span>
+            <span id="terminal-cursor"></span>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, runTransaction, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "PASTE_YOUR_FIREBASE_API_KEY_HERE",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        
+        const appId = "default-app-id";
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const auth = getAuth(app);
+
+            async function initApp() {
+                try {
+                    await signInAnonymously(auth);
+                    
+                    const visitorCountRef = doc(db, `/artifacts/${appId}/public/data/stats/visits`);
+                    
+                    await runTransaction(db, async (transaction) => {
+                        const docSnap = await transaction.get(visitorCountRef);
+                        if (!docSnap.exists()) {
+                            transaction.set(visitorCountRef, { count: 1, lastUpdated: serverTimestamp() });
+                        } else {
+                            transaction.update(visitorCountRef, { 
+                                count: increment(1),
+                                lastUpdated: serverTimestamp() 
+                            });
+                        }
+                    });
+
+                    onSnapshot(visitorCountRef, (doc) => {
+                        const countEl = document.getElementById('visitor-count');
+                        if (doc.exists()) {
+                            countEl.textContent = doc.data().count;
+                        } else {
+                            countEl.textContent = '1';
+                        }
+                    });
+
+                } catch (error) {
+                    console.error("Firebase Error (Check your config/rules):", error);
+                    const countEl = document.getElementById('visitor-count');
+                    if(countEl) countEl.textContent = 'N/A';
+                }
+            }
             
-            // Grain
-            float grain = (random(uv * u_time) - 0.5) * 0.15;
-            
-            // Animated Aurora Shape
-            float d = distance(uv, u_mouse * 0.5 + vec2(0.5, 0.5));
-            float m = 0.2 / (d + 0.01); // Reduced intensity
-            m = pow(m, 2.5);
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "PASTE_YOUR_FIREBASE_API_KEY_HERE") {
+                initApp();
+            } else {
+                console.log("Firebase config missing. Visitor counter disabled.");
+            }
 
-            float waves = sin(uv.y * 20.0 - u_time * 2.0) * 0.5 + 0.5;
-            m *= waves;
-
-            vec3 final_color = u_base_color + u_aurora_color * m;
-
-            gl_FragColor = vec4(final_color + grain, 1.0);
+        } catch (e) {
+             console.error("Firebase init failed:", e);
+             const countEl = document.getElementById('visitor-count');
+             if(countEl) countEl.textContent = 'N/A';
         }
+
     </script>
-
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.3/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const body = document.body;
-            const themeToggle = document.getElementById('theme-toggle');
-            const sunIcon = document.getElementById('theme-icon-sun');
-            const moonIcon = document.getElementById('theme-icon-moon');
+            const cursor = document.getElementById('custom-cursor');
+            const light = document.getElementById('cursor-light');
+            const cursorText = document.getElementById('cursor-text');
             
-            // --- Generative Aurora Background ---
-            const canvas = document.getElementById('background-canvas');
-            const scene = new THREE.Scene();
-            const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-            const renderer = new THREE.WebGLRenderer({ canvas: canvas });
-            const clock = new THREE.Clock();
+            // --- Sound Design ---
+            let soundsReady = false;
+            let synths = {};
 
-            const uniforms = {
-                u_time: { value: 0.0 },
-                u_resolution: { value: new THREE.Vector2() },
-                u_mouse: { value: new THREE.Vector2() },
-                u_base_color: { value: new THREE.Color() },
-                u_aurora_color: { value: new THREE.Color() }
+            function startAudio() {
+                if (soundsReady || typeof Tone === 'undefined') return;
+                
+                Tone.start().then(() => {
+                    synths = {
+                        type: new Tone.MonoSynth({ oscillator: { type: 'square' }, envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.1 }, volume: -25 }).toDestination(),
+                        open: new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.2 }, volume: -15 }).toDestination(),
+                        action: new Tone.PluckSynth({ attackNoise: 1, dampening: 4000, resonance: 0.7, volume: -10 }).toDestination(),
+                        terminal: new Tone.MembraneSynth({ pitchDecay: 0.01, octaves: 2, envelope: { attack: 0.001, decay: 0.2, sustain: 0 }, volume: -20 }).toDestination(),
+                        error: new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }, volume: -15 }).toDestination(),
+                        success: new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.3 }, volume: -15 }).toDestination(),
+                        gemini: new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 1 }, volume: -10 }).toDestination().connect(new Tone.Chorus(4, 2.5, 0.5).toDestination())
+                    };
+                    soundsReady = true;
+                }).catch(e => {
+                    console.error("Audio context could not be started:", e);
+                });
+            }
+            document.body.addEventListener('click', startAudio, { once: true });
+            document.body.addEventListener('touchstart', startAudio, { once: true });
+
+
+            // --- Animated Favicon ---
+            const favicon = document.getElementById('favicon');
+            const faviconCanvas = document.createElement('canvas');
+            faviconCanvas.width = 32;
+            faviconCanvas.height = 32;
+            const faviconCtx = faviconCanvas.getContext('2d');
+            const v_matrix = [
+                [1,1,1,1,1,1,1,1],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0],
+                [0,0,0,1,1,0,0,0]
+            ];
+            
+            function drawFavicon(time) {
+                const dotSize = 4;
+                const pulse = (Math.sin(time / 500) + 1) / 2; // 0 to 1 over ~3 seconds
+
+                faviconCtx.clearRect(0, 0, 32, 32);
+                
+                // Draw T shape (for Tharuni)
+                faviconCtx.fillStyle = '#EAEAEA';
+                for(let y = 0; y < v_matrix.length; y++) {
+                    for(let x = 0; x < v_matrix[y].length; x++) {
+                        if (v_matrix[y][x] === 1) {
+                            faviconCtx.fillRect(x * dotSize, y * dotSize, dotSize, dotSize);
+                        }
+                    }
+                }
+                
+                // Draw pulsing violet dot
+                const violetIntensity = Math.round(150 + pulse * 105);
+                faviconCtx.fillStyle = `rgb(${violetIntensity}, 92, 246)`;
+                faviconCtx.beginPath();
+                faviconCtx.arc(16, 10, 2 + pulse * 2, 0, Math.PI * 2);
+                faviconCtx.fill();
+                
+                favicon.href = faviconCanvas.toDataURL('image/png');
+                requestAnimationFrame(drawFavicon);
+            }
+            requestAnimationFrame(drawFavicon);
+
+
+            // --- Scrolling Dots Background ---
+            const dotsCanvas = document.getElementById('scrolling-dots-canvas');
+            const ctxDots = dotsCanvas.getContext('2d');
+            let dots = [];
+            const dotGrid = {
+                size: 2,
+                space: 25,
+                baseColor: 'rgba(58, 58, 58, 1)',
+                highlightColor: 'rgba(234, 234, 234, 1)',
+                highlightRadius: 150
             };
 
-            const material = new THREE.ShaderMaterial({
-                vertexShader: document.getElementById('vertexShader').textContent,
-                fragmentShader: document.getElementById('fragmentShader').textContent,
-                uniforms: uniforms
-            });
-
-            const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-            scene.add(plane);
-
-            function updateShaderColors() {
-                const styles = getComputedStyle(body);
-                uniforms.u_base_color.value.set(styles.getPropertyValue('--shader-base').trim());
-                uniforms.u_aurora_color.value.set(styles.getPropertyValue('--shader-aurora').trim());
-            }
-
-            // --- Theme Switcher ---
-            function applyTheme(theme) {
-                if (theme === 'light') {
-                    body.classList.add('light-mode');
-                    sunIcon.classList.add('hidden');
-                    moonIcon.classList.remove('hidden');
-                } else {
-                    body.classList.remove('light-mode');
-                    sunIcon.classList.remove('hidden');
-                    moonIcon.classList.add('hidden');
+            function setupDots() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = dotsCanvas.getBoundingClientRect();
+                dotsCanvas.width = rect.width * dpr;
+                dotsCanvas.height = rect.height * dpr;
+                ctxDots.scale(dpr, dpr);
+                dots = [];
+                for (let x = dotGrid.space / 2; x < rect.width; x += dotGrid.space) {
+                    for (let y = dotGrid.space / 2; y < rect.height; y += dotGrid.space) {
+                        dots.push({ x, y });
+                    }
                 }
-                updateShaderColors();
             }
-            
-            themeToggle.addEventListener('click', () => {
-                const newTheme = body.classList.contains('light-mode') ? 'dark' : 'light';
-                localStorage.setItem('theme', newTheme);
-                applyTheme(newTheme);
-            });
-            
-            const savedTheme = localStorage.getItem('theme');
-            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-            applyTheme(savedTheme || (prefersLight ? 'light' : 'dark'));
 
-            // --- Sound Engine ---
-            let audioReady = false;
-            const synth = new Tone.PolySynth(Tone.Synth, { volume: -20 }).toDestination();
-            const noise = new Tone.NoiseSynth({
-                noise: { type: 'white' },
-                envelope: { attack: 0.005, decay: 0.1, sustain: 0 },
-                volume: -15
-            }).toDestination();
-            
-            function playSound(type) {
-                if (!audioReady) return;
-                if (type === 'hover') synth.triggerAttackRelease('C6', '16n');
-                if (type === 'open') noise.triggerAttackRelease('0.2');
-                if (type === 'close') synth.triggerAttackRelease('G5', '16n');
-                if (type === 'send') synth.triggerAttackRelease('C5', '16n');
-                if (type === 'receive') synth.triggerAttackRelease('E5', '16n');
-            }
-            
-            function initAudio() {
-                if (!audioReady) {
-                    Tone.start();
-                    audioReady = true;
-                }
-                document.body.removeEventListener('mousemove', initAudio);
-                document.body.removeEventListener('click', initAudio);
-            }
-            document.body.addEventListener('mousemove', initAudio);
-            document.body.addEventListener('click', initAudio);
+            let scrollY = window.scrollY;
+            function drawDots() {
+                ctxDots.clearRect(0, 0, dotsCanvas.width, dotsCanvas.height);
+                const rect = dotsCanvas.getBoundingClientRect();
+                const highlightY = rect.height / 2;
 
-            // --- Clock & Date ---
-            const clockElement = document.getElementById('clock');
-            const dateElement = document.getElementById('date');
-            const ambianceElement = document.getElementById('ambiance-info');
-
-            function updateTime() {
-                const now = new Date();
-                const options = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false };
-                const timeString = now.toLocaleTimeString('en-US', options);
-                
-                clockElement.innerHTML = '';
-                for (let i = 0; i < timeString.length; i++) {
-                    const char = timeString[i];
-                    const span = document.createElement('span');
-                    span.className = 'clock-char';
-                    if (char === '1') span.classList.add('text-red-500');
-                    span.textContent = char;
-                    clockElement.appendChild(span);
-                }
-
-                const dateOptions = { weekday: 'long', month: 'long', day: 'numeric' };
-                dateElement.textContent = now.toLocaleDateString('en-US', dateOptions);
-            }
-            setInterval(updateTime, 1000);
-            updateTime();
-
-            // --- Live Ambiance ---
-            async function updateAmbiance() {
-                const hours = new Date().getHours();
-                let greeting = 'Good evening';
-                if (hours < 12) greeting = 'Good morning';
-                else if (hours < 17) greeting = 'Good afternoon';
-                
-                let locationString = '';
-                try {
-                    const geoResponse = await fetch('https://ipapi.co/json/');
-                    const geoData = await geoResponse.json();
-                    locationString = ` in ${geoData.city || 'your location'}`;
-                } catch (e) {
-                    console.warn("Could not fetch location data.");
-                }
-
-                try {
-                    const lat = 17.3850;
-                    const lon = 78.4867;
-                    const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-                    const weatherData = await weatherResponse.json();
+                dots.forEach(dot => {
+                    const dist = Math.abs(dot.y - highlightY);
+                    let opacity = 1 - Math.min(dist / dotGrid.highlightRadius, 1);
+                    opacity = opacity * opacity;
                     
-                    const temp = Math.round(weatherData.current_weather.temperature);
-                    const weatherCode = weatherData.current_weather.weathercode;
-                    const weatherIcon = getWeatherIcon(weatherCode);
+                    if (opacity > 0) {
+                        ctxDots.fillStyle = `rgba(234, 234, 234, ${opacity})`;
+                    } else {
+                        ctxDots.fillStyle = dotGrid.baseColor;
+                    }
+                    
+                    ctxDots.beginPath();
+                    ctxDots.arc(dot.x, dot.y, dotGrid.size / 2, 0, Math.PI * 2);
+                    ctxDots.fill();
+                });
+            }
 
-                    ambianceElement.innerHTML = `${greeting}${locationString}. <span class="mx-2">•</span> It's currently ${weatherIcon} ${temp}°C in Hyderabad.`;
-                } catch (error) {
-                    console.error("Failed to fetch weather:", error);
-                    ambianceElement.innerHTML = `${greeting}${locationString}.`;
+            function animateScrollDots() {
+                if (Math.abs(scrollY - window.scrollY) > 0.5) {
+                    scrollY = window.scrollY;
+                    requestAnimationFrame(drawDots);
                 }
+                 requestAnimationFrame(animateScrollDots);
             }
             
-             function getWeatherIcon(code) {
-                const icon = (svg) => `<span class="weather-icon">${svg}</span>`;
-                if (code === 0) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`); // Clear sky
-                if (code === 1 || code === 2) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path><path d="M12 2v2m6.36 1.64L17 7M22 12h-2m-1.64 6.36L17 17"></path></svg>`); // Partly cloudy
-                if (code === 3) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>`); // Overcast
-                if (code <= 48) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>`); // Fog
-                if (code <= 67) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path><line x1="8" y1="19" x2="8" y2="21"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="16" y1="19" x2="16" y2="21"></line></svg>`); // Drizzle/Rain
-                if (code <= 77) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 17.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path><path d="M8 15h.01M8.2 17h.01M11.8 15h.01M12 17h.01M15.8 15h.01M16 17h.01"></path></svg>`); // Snow
-                if (code <= 99) return icon(`<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21.73 18a2.5 2.5 0 0 0-3.46-4H16a8 8 0 1 0-8 8h9.73a2.5 2.5 0 0 0 4-4z"></path><polyline points="13 12 11 18 14 18 12 22"></polyline></svg>`); // Thunderstorm
-                return '';
-            }
-            updateAmbiance();
+            window.addEventListener('resize', setupDots);
+            setupDots();
+            drawDots();
+            animateScrollDots();
 
-            // --- Zen Mode Intro ---
-            gsap.to('.zen-hidden', { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, delay: 0.5, ease: 'power3.out' });
-            
-            // --- Windowing System ---
-            const navItems = document.querySelectorAll('.nav-item');
-            const closeButtons = document.querySelectorAll('.close-btn');
-            
-            function openWindow(navItem) {
-                const targetId = navItem.dataset.target;
-                const targetWindow = document.getElementById(targetId + '-window');
-                if (!targetWindow) return;
 
-                playSound('open');
+            // --- Custom Cursor & Light Effect ---
+            const updateEffects = (e) => {
+                const x = e.clientX || (e.touches && e.touches[0].clientX);
+                const y = e.clientY || (e.touches && e.touches[0].clientY);
+                if (x === undefined || y === undefined) return;
                 
-                const startRect = navItem.getBoundingClientRect();
-                const endWidth = Math.min(600, window.innerWidth - 40);
-                const endHeight = Math.min(500, window.innerHeight - 40);
-
-                gsap.set(targetWindow, {
-                    width: startRect.width,
-                    height: startRect.height,
-                    top: startRect.top,
-                    left: startRect.left,
-                    opacity: 0,
-                    pointerEvents: 'auto'
+                requestAnimationFrame(() => {
+                    cursor.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+                    light.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(139, 92, 246, 0.15) 0%, transparent 40%)`;
                 });
+            };
+            document.addEventListener('mousemove', updateEffects);
+            document.addEventListener('touchmove', updateEffects, { passive: true });
 
-                gsap.to(targetWindow, {
-                    width: endWidth,
-                    height: endHeight,
-                    top: (window.innerHeight - endHeight) / 2,
-                    left: (window.innerWidth - endWidth) / 2,
-                    opacity: 1,
-                    duration: 0.7,
-                    ease: 'power3.inOut'
-                });
-            }
-
-            function closeWindow(targetWindow) {
-                const targetId = targetWindow.id.replace('-window', '');
-                const navItem = document.querySelector(`.nav-item[data-target="${targetId}"]`);
-                if (!navItem) return;
-
-                playSound('close');
-                const endRect = navItem.getBoundingClientRect();
-
-                gsap.to(targetWindow, {
-                    width: endRect.width,
-                    height: endRect.height,
-                    top: endRect.top,
-                    left: endRect.left,
-                    opacity: 0,
-                    duration: 0.6,
-                    ease: 'power3.inOut',
-                    onComplete: () => {
-                        targetWindow.style.pointerEvents = 'none';
+            const hoverTargets = document.querySelectorAll('#about-card, #experience-card, #research-card, #skills-card, #lab-card, #education-card, #awards-card, .project-card, button, a');
+            hoverTargets.forEach(target => {
+                target.addEventListener('mouseenter', () => {
+                      if (soundsReady) synths.action.triggerAttackRelease('C5', '32n');
+                    if (target.id === 'about-card' || target.id === 'experience-card' || target.id === 'research-card' || target.id === 'skills-card' || target.id === 'lab-card' || target.id === 'education-card' || target.id === 'awards-card' || target.classList.contains('project-card')) {
+                        cursor.classList.add('expand');
+                        if (target.classList.contains('project-card')) cursorText.innerText = 'VIEW';
+                        else if (target.id === 'about-card') cursorText.innerText = '^_^';
+                        else if (target.id === 'experience-card') cursorText.innerText = '</>';
+                        else if (target.id === 'research-card') cursorText.innerText = '[CAP]';
+                        else if (target.id === 'skills-card') cursorText.innerText = '{...}';
+                        else if (target.id === 'lab-card') cursorText.innerText = '[DEMO]';
+                        else if (target.id === 'education-card') cursorText.innerText = '[EDU]';
+                        else if (target.id === 'awards-card') cursorText.innerText = '[CERT]';
                     }
                 });
-            }
-
-            navItems.forEach(item => {
-                const targetId = item.dataset.target;
-                if(targetId) {
-                    item.addEventListener('click', () => openWindow(item));
-                    item.addEventListener('mouseenter', () => playSound('hover'));
-                }
-            });
-
-            closeButtons.forEach(button => {
-                const targetId = button.dataset.target;
-                const targetWindow = document.getElementById(targetId + '-window');
-                button.addEventListener('click', () => closeWindow(targetWindow));
-            });
-
-
-            function resizeRenderer() {
-                const width = window.innerWidth;
-                const height = window.innerHeight;
-                renderer.setSize(width, height);
-                uniforms.u_resolution.value.x = width;
-                uniforms.u_resolution.value.y = height;
-            }
-
-            function animateRenderer() {
-                requestAnimationFrame(animateRenderer);
-                uniforms.u_time.value = clock.getElapsedTime();
-                renderer.render(scene, camera);
-            }
-
-            window.addEventListener('resize', resizeRenderer);
-            document.addEventListener('mousemove', (e) => {
-                gsap.to(uniforms.u_mouse.value, {
-                    x: (e.clientX / window.innerWidth),
-                    y: 1.0 - (e.clientY / window.innerHeight),
-                    duration: 1.0
+                target.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('expand');
+                    cursorText.innerText = '';
                 });
             });
 
-            resizeRenderer();
-            animateRenderer();
+            // --- Typing Animation ---
+            const headline = document.getElementById('typing-headline');
+            const text = "Architecting Intelligence.";
+            let i = 0;
+            function typeWriter() {
+                if (i < text.length) {
+                    if (soundsReady && i % 2 === 0) synths.type.triggerAttackRelease('C5', '64n', Tone.now() + i * 0.08);
+                    headline.innerHTML = text.substring(0, i + 1) + '<span class="typing-cursor"></span>';
+                    i++;
+                    setTimeout(typeWriter, 80);
+                } else {
+                    headline.innerHTML = text;
+                }
+            }
+            typeWriter();
 
+            // --- Scroll Animation & Lab Initializer ---
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        if (entry.target.id === 'lab') {
+                           const labCard = entry.target.querySelector('#lab-card');
+                           if (labCard && labCard.dataset.initialized !== 'true') {
+                                labCard.dataset.initialized = 'true';
+                                initObjectDetectionDemo();
+                           }
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.fade-in-section').forEach(section => observer.observe(section));
+
+            // --- Smooth Scrolling for Nav Links ---
+            document.querySelectorAll('header nav a[href^="#"], #mobile-menu a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+
+            // --- Project Modal ---
+            const projectData = {
+                "1": { 
+                    title: "AI Voice Bot & Resume Parser", 
+                    tools: "NLP, Streamlit, Hugging Face, Python, Speech Recognition", 
+                    description: "Developed an interactive voice bot that simulates dynamic interview flows and parses resumes with high accuracy.",
+                    contributions: [
+                        "Developed an NLP-powered resume parser using Hugging Face transformers, achieving 95% extraction accuracy.",
+                        "Implemented a full voice-interactive mock interview system using SpeechRecognition.",
+                        "Constructed an automated performance feedback engine that provides 75% accurate personalized suggestions."
+                    ],
+                    github: "https://github.com/tharuniganapathi" 
+                },
+                "2": { 
+                    title: "Object Detection Device For Kids", 
+                    tools: "YOLOv8, Roboflow, PyTorch, OpenCV, ESP32-CAM", 
+                    description: "Engineered an edge-based real-time object detection system to enhance child safety by identifying harmful objects.",
+                    contributions: [
+                        "Improved detection precision by 30% and boosted FPS to 8 through dataset augmentation and quantization.",
+                        "Built an embedded safety-alert system integrating ESP32 DevKit and DFPlayer Mini for live audio feedback.",
+                        "Enabled classification of harmful vs. harmless objects, boosting child safety through automated alerts."
+                    ],
+                    github: "https://github.com/tharuniganapathi"
+                },
+                 "3": { 
+                    title: "Single Page Website for Raise Digital", 
+                    tools: "HTML5, CSS3, JavaScript, Bootstrap", 
+                    description: "Developed and optimized web solutions, focusing on performance, user experience, and code maintainability for Raise Digital.",
+                    contributions: [
+                        "Deployed a fully responsive single-page web portfolio with optimized layout rendering, reducing total page load time by 30%.",
+                        "Enhanced UI/UX using mobile-first design principles, lightweight animations, and robust CSS structure.",
+                        "Integrated reusable components and clean modular JavaScript, strengthening maintainability."
+                    ],
+                    github: "https://github.com/tharuniganapathi"
+                }
+            };
+            const projectModal = document.getElementById('project-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalTools = document.getElementById('modal-tools');
+            const modalDescription = document.getElementById('modal-description');
+            const modalGithubLink = document.getElementById('modal-github-link');
+            const closeProjectModal = () => {
+                if(soundsReady) synths.open.triggerAttackRelease('A3', '8n');
+                projectModal.classList.remove('active');
+            };
             
-            // --- AI Assistant Logic ---
-            const chatLog = document.getElementById('chat-log');
-            const chatForm = document.getElementById('chat-form');
-            const chatInput = document.getElementById('chat-input');
+            document.querySelectorAll('.project-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const data = projectData[card.dataset.projectId];
+                    if (data) {
+                        if(soundsReady) synths.open.triggerAttackRelease('C4', '8n');
+                        modalTitle.textContent = data.title;
+                        modalTools.textContent = data.tools;
+                        
+                        let descriptionHTML = `<p class="text-gray-300 leading-relaxed mb-4">${data.description}</p>`;
+                        if (data.contributions) {
+                            descriptionHTML += '<h4 class="font-semibold text-gray-200 mt-4 mb-2">Key Contributions:</h4>';
+                            descriptionHTML += '<ul class="space-y-2 text-gray-300">';
+                            data.contributions.forEach(item => {
+                                descriptionHTML += `<li class="flex items-start"><span class="text-violet-500 font-bold mr-3 mt-1">&#10140;</span><span>${item}</span></li>`;
+                            });
+                            descriptionHTML += '</ul>';
+                        }
+                        modalDescription.innerHTML = descriptionHTML;
+                        
+                        modalGithubLink.href = data.github || '#';
+                        projectModal.classList.add('active');
+                    }
+                });
+            });
+            document.getElementById('modal-close-btn').addEventListener('click', closeProjectModal);
+            projectModal.addEventListener('click', e => { if (e.target === projectModal) closeProjectModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && projectModal.classList.contains('active')) closeProjectModal(); });
 
-            const API_KEY = ""; // Kept empty as per instructions
-            const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+            // --- Mobile Menu ---
+            const hamburgerBtn = document.getElementById('hamburger-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            hamburgerBtn.addEventListener('click', () => {
+                if(soundsReady) synths.open.triggerAttackRelease('E4', '8n');
+                mobileMenu.classList.toggle('active');
+            });
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.remove('active'));
+            });
             
-            const systemPrompt = `You are a helpful and professional AI assistant integrated into the portfolio of Tharuni Ganapathi, an IT & AI/ML Engineer. Your primary role is to answer questions about Tharuni based on her resume. Here is her resume information for your context:
-- Name: Tharuni Ganapathi
-- Role: An IT student passionate about AI/ML and Data Science.
-- Projects:
-  1. Object Detection Device For Kids: An AI-powered device using ESP32-CAM and YOLOv8 to recognize objects in real-time.
-  2. AI Powered Voice Bot for Mock Interviews: An interactive voice bot using NLP, Streamlit, and Hugging Face to conduct mock interviews and provide feedback.
-- Skills: Python, C/C++, Java, Javascript, SQL, Node.js, Express.js, Streamlit, Hugging Face, Machine Learning, NLP, Speech Recognition.
-- Achievements: Certified in Java and SQL by Oracle Academy, and as an AIML Engineer by NSDC. She has also organized several hackathons like Yukti 2K24 and Haacksaavy 2025.
-- Contact: Phone is '+91-9059222396', GitHub is 'tharuniganapathi', LinkedIn is 'tharuniganapathi', email is 'tharuniganapathi@gmail.com'. Her full resume can be downloaded from the 'Contact' section.
-When asked about Tharuni, be concise and professional. You are also a general-purpose assistant. If the user asks a question not related to Tharuni, use your general knowledge and the web to provide a helpful answer. Keep these general answers brief and to the point. Format your responses with simple markdown for readability (e.g., use bullet points with '*' or '-').`;
+            // --- Real-Time Clock ---
+            const clockElement = document.getElementById('live-clock');
+            let currentTimeString = '';
+            function updateClock() {
+                const now = new Date();
+                let hours = now.getHours();
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; // the hour '0' should be '12'
+                currentTimeString = `${hours}:${minutes} ${ampm}`;
+                clockElement.textContent = `Hyderabad, IN | ${currentTimeString}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
 
-            async function callGeminiApi(query) {
-                addTypingIndicator();
+            // --- Back to Top Button ---
+            const backToTopBtn = document.getElementById('back-to-top');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+            });
+            backToTopBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+
+            // --- Completion Animation ---
+            let animationPlayed = false;
+            const completionOverlay = document.getElementById('completion-overlay');
+            const completionText = document.getElementById('completion-text');
+            
+            function checkScrollCompletion() {
+                if (!animationPlayed && (window.innerHeight + window.scrollY) >= document.body.scrollHeight - 50) {
+                    animationPlayed = true;
+                    completionText.innerHTML = `You've reached the end.<br>But for intelligent systems, this is just the beginning.<br>Let's build something at <span class="time">${currentTimeString}</span>.`;
+                    completionOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+
+                    setTimeout(() => {
+                        completionOverlay.classList.remove('active');
+                        document.body.style.overflow = '';
+                        document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+                    }, 5000);
+                }
+            }
+            window.addEventListener('scroll', checkScrollCompletion);
+
+            // --- Snake Game Easter Egg ---
+            let snakeCanvas, snakeCtx, scoreElement, snake, food, direction, score, gameLoop;
+            const gridSize = 20;
+
+            function initSnakeGame() {
+                snakeCanvas = document.getElementById('snake-canvas');
+                if (!snakeCanvas) return;
+                snakeCtx = snakeCanvas.getContext('2d');
+                scoreElement = document.getElementById('score');
+
+                snake = [{ x: 10, y: 10 }];
+                food = {};
+                direction = 'right';
+                score = 0;
+                scoreElement.textContent = score;
+                placeFood();
+                if(gameLoop) clearInterval(gameLoop);
+                gameLoop = setInterval(mainLoop, 120);
+            }
+
+            function placeFood() {
+                if (!snakeCanvas) return;
+                food.x = Math.floor(Math.random() * (snakeCanvas.width / gridSize));
+                food.y = Math.floor(Math.random() * (snakeCanvas.height / gridSize));
+            }
+
+            function drawSnake() {
+                if (!snakeCtx || !snakeCanvas) return;
+                snakeCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+                snake.forEach(segment => {
+                    snakeCtx.fillStyle = '#8b5cf6';
+                    snakeCtx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize - 1, gridSize - 1);
+                });
+                snakeCtx.fillStyle = '#EAEAEA';
+                snakeCtx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 1, gridSize - 1);
+            }
+
+            function updateSnake() {
+                if (!snakeCanvas) return;
+                const head = { ...snake[0] };
+                if (direction === 'right') head.x++;
+                if (direction === 'left') head.x--;
+                if (direction === 'up') head.y--;
+                if (direction === 'down') head.y++;
+                if (head.x < 0 || head.x * gridSize >= snakeCanvas.width || head.y < 0 || head.y * gridSize >= snakeCanvas.height) { return initSnakeGame(); }
+                for (let i = 1; i < snake.length; i++) { if (head.x === snake[i].x && head.y === snake[i].y) { return initSnakeGame(); } }
+                snake.unshift(head);
+                if (head.x === food.x && head.y === food.y) {
+                    score++;
+                    scoreElement.textContent = score;
+                    placeFood();
+                } else { snake.pop(); }
+            }
+
+            function mainLoop() {
+                updateSnake();
+                drawSnake();
+            }
+
+            function changeDirection(e) {
+                const keyPressed = e.key;
+                if ((keyPressed === 'ArrowLeft' || keyPressed.toLowerCase() === 'a') && direction !== 'right') direction = 'left';
+                if ((keyPressed === 'ArrowRight' || keyPressed.toLowerCase() === 'd') && direction !== 'left') direction = 'right';
+                if ((keyPressed === 'ArrowUp' || keyPressed.toLowerCase() === 'w') && direction !== 'down') direction = 'up';
+                if ((keyPressed === 'ArrowDown' || keyPressed.toLowerCase() === 's') && direction !== 'up') direction = 'down';
+            }
+            
+            const nameLogo = document.getElementById('name-logo');
+            let clickCount = 0;
+            nameLogo.addEventListener('click', () => {
+                clickCount++;
+                if (clickCount === 2) {
+                    clickCount = 0;
+                    const gameOverlay = document.getElementById('snake-game-overlay');
+                    gameOverlay.classList.add('active');
+                    initSnakeGame();
+                }
+                setTimeout(() => { if (clickCount > 0) clickCount = 0; }, 1000);
+            });
+
+            document.addEventListener('keydown', changeDirection);
+            document.getElementById('reset-snake-btn').addEventListener('click', initSnakeGame);
+            const snakeOverlay = document.getElementById('snake-game-overlay');
+            const closeSnakeGame = () => {
+                clearInterval(gameLoop);
+                snakeOverlay.classList.remove('active');
+            };
+            document.getElementById('snake-game-close-btn').addEventListener('click', closeSnakeGame);
+            snakeOverlay.addEventListener('click', e => { if (e.target === snakeOverlay) closeSnakeGame(); });
+
+            // --- Object Detection Demo (Lab Section) ---
+            function initObjectDetectionDemo() {
+                const canvas = document.getElementById('detection-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                let animationId;
+                
+                // Objects
+                const objects = [];
+                const objectTypes = [
+                    { type: 'Toy', color: '#22c55e', shape: 'circle', safe: true },
+                    { type: 'Sharp Tool', color: '#ef4444', shape: 'triangle', safe: false },
+                    { type: 'Book', color: '#3b82f6', shape: 'rect', safe: true }
+                ];
+
+                function spawnObject() {
+                    if (objects.length < 5) {
+                        const type = objectTypes[Math.floor(Math.random() * objectTypes.length)];
+                        objects.push({
+                            x: Math.random() * (canvas.width - 50),
+                            y: Math.random() * (canvas.height - 50),
+                            dx: (Math.random() - 0.5) * 2,
+                            dy: (Math.random() - 0.5) * 2,
+                            ...type
+                        });
+                    }
+                }
+
+                function draw() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    objects.forEach((obj, index) => {
+                        // Update position
+                        obj.x += obj.dx;
+                        obj.y += obj.dy;
+                        
+                        // Bounce
+                        if (obj.x < 0 || obj.x > canvas.width - 40) obj.dx *= -1;
+                        if (obj.y < 0 || obj.y > canvas.height - 40) obj.dy *= -1;
+
+                        // Draw Object
+                        ctx.fillStyle = obj.color;
+                        if (obj.shape === 'circle') {
+                            ctx.beginPath();
+                            ctx.arc(obj.x + 20, obj.y + 20, 15, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else if (obj.shape === 'triangle') {
+                            ctx.beginPath();
+                            ctx.moveTo(obj.x + 20, obj.y);
+                            ctx.lineTo(obj.x + 40, obj.y + 40);
+                            ctx.lineTo(obj.x, obj.y + 40);
+                            ctx.fill();
+                        } else {
+                            ctx.fillRect(obj.x, obj.y, 40, 40);
+                        }
+
+                        // Simulated Detection Box (YOLO style)
+                        ctx.strokeStyle = obj.safe ? '#22c55e' : '#ef4444';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(obj.x - 5, obj.y - 5, 50, 50);
+
+                        // Label
+                        ctx.fillStyle = obj.safe ? '#22c55e' : '#ef4444';
+                        ctx.font = '12px Space Mono';
+                        ctx.fillText(`${obj.type} ${Math.floor(Math.random() * 5 + 90)}%`, obj.x - 5, obj.y - 10);
+                        
+                        if (!obj.safe) {
+                             ctx.fillStyle = '#ef4444';
+                             ctx.fillText("ALERT!", obj.x - 5, obj.y - 25);
+                        }
+                    });
+
+                    if(Math.random() < 0.02) spawnObject();
+                    animationId = requestAnimationFrame(draw);
+                }
+                
+                // Resize handling
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = 300;
+                
+                spawnObject();
+                spawnObject();
+                draw();
+                
+                return () => cancelAnimationFrame(animationId);
+            }
+            
+            // --- Gemini API Integration ---
+            const geminiModal = document.getElementById('gemini-modal');
+            const geminiModalTitle = document.getElementById('gemini-modal-title');
+            const geminiModalContent = document.getElementById('gemini-modal-content');
+
+            async function callGeminiAPI(prompt, loadingElement) {
+                loadingElement.innerHTML = `<div class="flex justify-center items-center h-full"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div></div>`;
+                if (soundsReady) synths.gemini.triggerAttackRelease("C4", "1n");
+
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                const payload = { contents: [{ parts: [{ text: prompt }] }] };
 
                 try {
-                    const payload = {
-                        contents: [{ "role": "user", "parts": [{ "text": query }] }],
-                        systemInstruction: {
-                            parts: [{ text: systemPrompt }]
-                        },
-                        tools: [{ "google_search": {} }]
-                    };
-
-                    const response = await fetch(API_URL, {
+                    const response = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
 
-                    if (!response.ok) {
-                        let errorMessage = `API error (${response.status}): ${response.statusText}`;
-                        try {
-                            const errorBody = await response.json();
-                            errorMessage = errorBody?.error?.message || errorMessage;
-                        } catch (e) {
-                            // Response was not JSON or empty, stick with the status text
-                        }
-                        throw new Error(errorMessage);
-                    }
-
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
                     const result = await response.json();
                     const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-
-                    removeTypingIndicator();
-                    playSound('receive');
-                    addMessage('ai', text || "Sorry, I couldn't generate a response.");
-
+                    
+                    if (text) {
+                       loadingElement.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-violet-400">$1</strong>').replace(/\*/g, '<br class="my-2">');
+                    } else {
+                       throw new Error("Invalid response structure from API.");
+                    }
                 } catch (error) {
                     console.error("Gemini API call failed:", error);
-                    removeTypingIndicator();
-                    addMessage('ai', "Sorry, I'm having trouble connecting right now. Please check the console for details.");
-                }
-            }
-
-            function addMessage(sender, message) {
-                const bubble = document.createElement('div');
-                bubble.classList.add('chat-bubble', `chat-bubble-${sender}`);
-                // Simple markdown-to-HTML
-                message = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-                message = message.replace(/\*(.*?)\*/g, '<em>$1</em>');
-                bubble.innerHTML = message;
-                chatLog.appendChild(bubble);
-                chatLog.scrollTop = chatLog.scrollHeight;
-            }
-            
-            function addTypingIndicator() {
-                const bubble = document.createElement('div');
-                bubble.id = 'typing-bubble';
-                bubble.classList.add('chat-bubble', 'chat-bubble-ai');
-                bubble.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
-                chatLog.appendChild(bubble);
-                chatLog.scrollTop = chatLog.scrollHeight;
-            }
-
-            function removeTypingIndicator() {
-                const indicator = document.getElementById('typing-bubble');
-                if (indicator) {
-                    indicator.remove();
+                    loadingElement.textContent = "Sorry, I couldn't fetch a response. Please try again later.";
+                     if (soundsReady) synths.error.triggerAttackRelease("A2", "8n");
                 }
             }
             
-            addMessage('ai', "Hello! I'm a live AI assistant. You can ask me about Tharuni's resume or anything else.");
-
-            chatForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const userInput = chatInput.value.trim();
-                if (userInput === '') return;
-                
-                playSound('send');
-                addMessage('user', userInput);
-                chatInput.value = '';
-                
-                callGeminiApi(userInput);
+            // Research Explainer
+            document.getElementById('explain-research-btn').addEventListener('click', () => {
+                const researchSummary = document.getElementById('research-summary').textContent.trim();
+                const prompt = `You are an expert science communicator. Explain the following technical summary of a research project in a simple, one-paragraph explanation that anyone can understand. Keep it concise and engaging.\n\nTechnical Summary: "${researchSummary}"\n\nSimplified Explanation:`;
+                geminiModalTitle.textContent = "✨ Simplified Explanation";
+                geminiModal.classList.add('active');
+                callGeminiAPI(prompt, geminiModalContent);
             });
-        
+            
+
+            // "Why Hire Me" Summary Generator
+            document.getElementById('why-hire-me-btn').addEventListener('click', () => {
+                const portfolioContent = Array.from(document.querySelectorAll('#summary, #experience, #projects, #capstone, #skills, #certifications'))
+                    .map(el => el.innerText).join('\n\n');
+                
+                const prompt = `You are a professional career coach summarizing a candidate's portfolio for a busy recruiter. Based on the following information, write a concise, 3-4 sentence summary explaining why Tharuni Ganapathi is a strong candidate for an AI Engineer, IT, or Web Developer role. Use a confident, professional tone. Highlight key technical skills like YOLOv8, ESP32, and Full-Stack dev.\n\nPortfolio Content:\n${portfolioContent}`;
+                
+                geminiModalTitle.textContent = "✨ Candidate Summary";
+                geminiModal.classList.add('active');
+                callGeminiAPI(prompt, geminiModalContent);
+            });
+
+
+            const closeGeminiModal = () => geminiModal.classList.remove('active');
+            document.getElementById('gemini-close-btn').addEventListener('click', closeGeminiModal);
+            geminiModal.addEventListener('click', e => { if (e.target === geminiModal) closeGeminiModal(); });
+
+
+            // --- Terminal Mode ---
+            const terminalOverlay = document.getElementById('terminal-overlay');
+            const terminalOutput = document.getElementById('terminal-output');
+            const terminalInput = document.getElementById('terminal-input');
+
+            const fileSystem = {
+                'about.txt': `Tharuni Ganapathi | B.Tech IT @ MGIT (2026)\nPassionate about AI/ML, Edge Computing, and building intelligent web systems.`,
+                'projects.txt': `[1] AI Voice Bot & Resume Parser\n    - NLP-powered resume parser (95% accuracy), voice-interactive mock interviews.\n[2] Object Detection Device For Kids\n    - YOLOv8 + ESP32-CAM. Real-time harmful object detection with audio alerts.\n[3] Raise Digital Portfolio\n    - Responsive single-page website, reduced load time by 30%.`,
+                'capstone.txt': `[+] Edge-AI Object Detection System\n  - Platform: ESP32 & YOLOv8\n  - 30% precision improvement, optimized for low-latency inference.`,
+                'skills.txt': `[Langs] Python, Java, C, JavaScript\n[AI/ML] YOLOv8, PyTorch, OpenCV, NLP\n[Web] HTML5, CSS3, Bootstrap, Streamlit\n[Tools] Tableau, Git, ESP32-CAM`,
+                'certifications.txt': `[1] AI & Machine Learning Engineer (NCVET/ESCI) - Grade B\n[2] Programming Essentials in Python (Cisco)\n[3] Database Programming with SQL (Oracle)`,
+                'contact.txt': `Email: tharuniganapathi@gmail.com`
+            };
+
+            const welcomeMessage = `THARUNI GANAPATHI - COMMAND LINE INTERFACE\n\nType 'help' to see available commands.\n\n`;
+            
+            function typeTerminalOutput(text, callback, index = 0) {
+                if (index < text.length) {
+                    terminalOutput.innerHTML += text[index];
+                    if (soundsReady && text[index] !== ' ' && text[index] !== '\n') {
+                        synths.terminal.triggerAttackRelease('C2', '32n', Tone.now() + index * 0.01);
+                    }
+                    terminalOverlay.scrollTop = terminalOverlay.scrollHeight;
+                    setTimeout(() => typeTerminalOutput(text, callback, index + 1), 10);
+                } else if (callback) {
+                    callback();
+                }
+            }
+
+            function printToTerminal(text, isCommand = false) {
+                const line = document.createElement('div');
+                if (isCommand) {
+                    line.innerHTML = `<span class="terminal-prompt">&gt; </span>${text}\n`;
+                    terminalOutput.appendChild(line);
+                    terminalOverlay.scrollTop = terminalOverlay.scrollHeight;
+                } else {
+                    typeTerminalOutput(text + '\n');
+                }
+            }
+
+            function processCommand(command) {
+                printToTerminal(command, true);
+                const [cmd, ...args] = command.trim().split(' ');
+                
+                switch(cmd.toLowerCase()) {
+                    case 'help':
+                        printToTerminal(`Available commands:\n  ls         - List all files\n  cat [file] - Read a file's content\n  run [exe]  - Execute a program (e.g., snake.exe)\n  socials    - Display social media links\n  contact    - Show contact information\n  clear      - Clear the terminal screen\n  exit       - Close the terminal`);
+                        break;
+                    case 'ls':
+                        printToTerminal(Object.keys(fileSystem).join('\n'));
+                        break;
+                    case 'cat':
+                        if (args.length === 0) {
+                            printToTerminal('Error: Missing filename. Usage: cat [filename]');
+                        } else if (fileSystem[args[0]]) {
+                            printToTerminal(fileSystem[args[0]]);
+                        } else {
+                            printToTerminal(`Error: File not found: ${args[0]}`);
+                        }
+                        break;
+                    case 'run':
+                          if (args[0] === 'snake.exe') {
+                            printToTerminal('Launching snake.exe...');
+                            toggleTerminal(false);
+                            document.getElementById('snake-game-overlay').classList.add('active');
+                            initSnakeGame();
+                        } else {
+                            printToTerminal(`Error: Program not found: ${args[0]}`);
+                        }
+                        break;
+                    case 'socials':
+                        printToTerminal(`LinkedIn: https://linkedin.com/in/tharuniganapathi\nGitHub:   https://github.com/tharuniganapathi`);
+                        break;
+                    case 'contact':
+                        printToTerminal(fileSystem['contact.txt']);
+                        break;
+                    case 'clear':
+                        terminalOutput.innerHTML = '';
+                        break;
+                    case 'exit':
+                        toggleTerminal(false);
+                        break;
+                    default:
+                        if(command.trim() !== '') {
+                           printToTerminal(`Command not found: ${command}. Type 'help' for a list of commands.`);
+                        }
+                        break;
+                }
+            }
+
+            let isTerminalActive = false;
+            let currentInput = '';
+
+            function toggleTerminal(forceState) {
+                isTerminalActive = forceState !== undefined ? forceState : !isTerminalActive;
+                if (isTerminalActive) {
+                    if(soundsReady) synths.open.triggerAttackRelease('F4', '8n');
+                    terminalOverlay.classList.add('active');
+                    if (terminalOutput.innerHTML === '') {
+                        typeTerminalOutput(welcomeMessage);
+                    }
+                } else {
+                      if(soundsReady) synths.open.triggerAttackRelease('B3', '8n');
+                    terminalOverlay.classList.remove('active');
+                }
+            }
+            
+            document.getElementById('terminal-toggle-btn').addEventListener('click', () => toggleTerminal());
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === '`') {
+                    e.preventDefault();
+                    toggleTerminal();
+                }
+
+                if (!isTerminalActive) return;
+                e.preventDefault();
+
+                if (e.key === 'Enter') {
+                    processCommand(currentInput);
+                    currentInput = '';
+                } else if (e.key === 'Backspace') {
+                    if (soundsReady) synths.terminal.triggerAttackRelease('A1', '32n');
+                    currentInput = currentInput.slice(0, -1);
+                } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                    if (soundsReady) synths.terminal.triggerAttackRelease('C2', '32n');
+                    currentInput += e.key;
+                }
+                terminalInput.textContent = currentInput;
+            });
         });
     </script>
 </body>
 </html>
-
